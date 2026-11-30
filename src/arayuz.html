@@ -314,6 +314,30 @@ form { width: 100%; max-width: 680px; margin: 0 auto; }
 .oner-oge small { display: block; margin-top: 2px; color: var(--soluk); font-size: 12.5px; }
 .neden { display: inline-block; margin: 5px 4px 0 0; padding: 1px 7px; border-radius: 6px; background: var(--kart); color: var(--yesil-yazi); font-size: 11.5px; font-weight: 700; }
 .oner-not { grid-column: 1 / -1; margin: 4px 0 0; color: var(--soluk); font-size: 12.5px; }
+.profilim h4 { margin: 16px 0 8px; font-size: 14px; }
+.profilim h4:first-child { margin-top: 0; }
+.profil-cubuk { display: flex; height: 16px; margin: 6px 0; border-radius: 8px; overflow: hidden; background: var(--cizgi); }
+.profil-cubuk span { display: block; height: 100%; }
+.profil-ozet { margin: 0 0 6px; font-size: 15px; }
+.tuzak-liste { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.tuzak-liste li { padding: 9px 12px; border-radius: 10px; background: var(--kart2); border: 1px solid var(--cizgi); font-size: 14px; }
+.tuzak-liste li b { display: block; }
+.tuzak-liste li span { display: block; margin-top: 3px; color: var(--soluk); font-size: 13px; }
+.profil-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 8px; }
+.profil-oyun { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 6px 8px 8px; border: 1px solid var(--cizgi); border-left: 5px solid var(--r); border-radius: 10px; background: var(--kart2); }
+.profil-oyun .ikon { width: 44px; height: 44px; border-radius: 11px; font-size: 18px; }
+.profil-oyun .m { flex: 1; min-width: 0; }
+.profil-oyun b { display: block; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
+.profil-oyun small { color: var(--soluk); font-size: 12.5px; }
+.kucuk-dugme { flex: none; min-width: 40px; min-height: 40px; border: 1px solid var(--cizgi); border-radius: 9px; background: var(--kart); color: var(--metin); font-size: 16px; }
+.kucuk-dugme.kalp[aria-pressed="true"] { color: #c62f3a; border-color: #c62f3a; }
+.ikincil { min-height: 40px; padding: 0 13px; border: 1px solid var(--cizgi); border-radius: 9px; background: var(--kart); color: var(--metin); font-size: 13.5px; }
+.ikincil.tehlike { color: var(--kirmizi-yazi); border-color: var(--kirmizi); }
+.dugme-satiri { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.profil-kod { width: 100%; min-height: 76px; margin-top: 8px; padding: 9px; border: 1px solid var(--cizgi); border-radius: 9px; background: var(--kart); color: var(--metin); font: 12.5px/1.4 ui-monospace, Consolas, monospace; }
+.profil-dugme { width: 100%; min-height: 46px; margin: 8px 0 2px; padding: 0 14px; border: 1px solid var(--yesil); border-radius: 11px; background: var(--yesil-zemin); color: var(--yesil-yazi); font-size: 14.5px; font-weight: 700; }
+.profil-dugme[aria-pressed="true"] { background: var(--kart); }
+.profil-not { margin: 10px 0 0; color: var(--soluk); font-size: 12.5px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -358,6 +382,10 @@ form { width: 100%; max-width: 680px; margin: 0 auto; }
       <div class="oner-sonuclar" id="onerSonuc"></div>
     </div>
   </details>
+  <details class="bilgi profilim" id="profilim">
+    <summary><span class="bilgi-simge" aria-hidden="true">☺</span><span id="profilBaslik">Profilim</span><span class="bilgi-ok" aria-hidden="true">⌄</span></summary>
+    <div class="bilgi-ic" id="profilIc"></div>
+  </details>
   <div class="arac">
     <span id="filtreler" style="display:contents"></span>
     <span class="sayac" id="sayac"></span>
@@ -389,6 +417,7 @@ const trAd = ad => TUZAK_TR[ad] || ad;
 const trMetin = m => Object.keys(TUZAK_TR).reduce((y, ad) => y.split(ad).join(TUZAK_TR[ad]), String(m));
 const PAKET = /^[A-Za-z]\w*(\.[A-Za-z_]\w*)+$/;
 const $ = id => document.getElementById(id);
+let geriAlFn = null;
 let kartlar = depodanOku(), filtre = "hepsi", yukleniyor = null, vurgulanan = null, onceki = null, geriNotu = "", toastSaat = 0;
 
 function gecerli(k) {
@@ -551,17 +580,18 @@ function ciz() {
   $("temizle").disabled = !kartlar.length;
   vurgulanan = null;
   onerFormu();
+  profilCiz();
 }
 function durum(yazi, hata) {
   $("durum").textContent = yazi || "";
   $("durum").classList.toggle("hata", !!hata);
 }
 function toast(yazi, durumKopyasi, not) {
-  onceki = durumKopyasi; geriNotu = not || "";
+  onceki = durumKopyasi; geriNotu = not || ""; geriAlFn = null;
   $("toastYazi").textContent = yazi;
   $("toast").classList.add("acik");
   clearTimeout(toastSaat);
-  toastSaat = setTimeout(() => { $("toast").classList.remove("acik"); onceki = null; geriNotu = ""; }, 5000);
+  toastSaat = setTimeout(() => { $("toast").classList.remove("acik"); onceki = null; geriNotu = ""; geriAlFn = null; }, 5000);
 }
 function kapat(k) {
   const d = [...kartlar];
@@ -582,6 +612,7 @@ function yerlestir(k) {
   let dusen = null;
   if (kartlar.length > SINIR) dusen = kartlar.pop();
   filtre = "hepsi"; vurgulanan = k.oyun_id;
+  if (profildeMi(k.oyun_id)) profileEkle(k, true);
   depoyaYaz();
   const ek = k.not_ ? " " + k.not_ : "";
   durum((vardi ? `${k.ad} güncellendi. ` : "") + `${k.yorum_sayisi} yorum okundu.` + ek);
@@ -660,6 +691,15 @@ function paneliAc(k, oneriyeGit) {
   b.append(gorsel(k), m);
   const g = el("div", "pg");
 
+  const pd = el("button", "profil-dugme"); pd.type = "button";
+  const pdYaz = () => {
+    const var_ = profildeMi(k.oyun_id);
+    pd.setAttribute("aria-pressed", String(var_));
+    pd.textContent = var_ ? "✓ Profilinde: oynadığın oyunlar arasında (çıkarmak için dokun)" : "＋ Bu oyunu oynuyorum: profilime ekle";
+  };
+  pd.addEventListener("click", () => { profildeMi(k.oyun_id) ? profildenCikar(k.oyun_id) : profileEkle(k); pdYaz(); });
+  pdYaz();
+  g.append(pd);
   const s1 = bolum("Neden bu renk?");
   if (k.ikinci_gorus) s1.append(el("p", "not", k.ikinci_gorus));
   if (k.renk_aciklama) s1.append(el("p", "", k.renk_aciklama));
@@ -772,6 +812,7 @@ $("izgara").addEventListener("pointerleave", e => {
 }, true);
 $("panel").addEventListener("click", e => { if (e.target === $("panel")) $("panel").close(); });
 $("geriAl").addEventListener("click", () => {
+  if (geriAlFn) { const f = geriAlFn; geriAlFn = null; f(); clearTimeout(toastSaat); $("toast").classList.remove("acik"); return; }
   if (onceki) { kartlar = onceki; onceki = null; depoyaYaz(); durum(geriNotu); geriNotu = ""; ciz(); }
   clearTimeout(toastSaat); $("toast").classList.remove("acik");
 });
@@ -873,6 +914,187 @@ async function oneriGetir() {
   } finally { btn.disabled = false; }
 }
 $("onerBtn").addEventListener("click", oneriGetir);
+const PROFIL = "oyun-risk-profil-v1", PROFIL_SINIR = 30, KOD_ON = "ORK1:";
+function profilGecerli(o) {
+  return !!o && typeof o === "object" && typeof o.oyun_id === "string" && PAKET.test(o.oyun_id) && typeof o.ad === "string" &&
+    o.ad.trim() !== "" && o.ad.length < 120 && Object.prototype.hasOwnProperty.call(RENK, o.renk) && Array.isArray(o.tuzaklar);
+}
+function profilTemizle(liste) {
+  const gorulen = new Set();
+  return (Array.isArray(liste) ? liste : []).filter(o => profilGecerli(o) && !gorulen.has(o.oyun_id) && gorulen.add(o.oyun_id)).slice(0, PROFIL_SINIR)
+    .map(o => ({ oyun_id: o.oyun_id, ad: o.ad.slice(0, 119), ikon: typeof o.ikon === "string" ? o.ikon : null, renk: o.renk,
+                 puan: Number.isFinite(o.puan) ? o.puan : 0, tuzaklar: o.tuzaklar.filter(t => typeof t === "string").slice(0, 14),
+                 ipuclari: Array.isArray(o.ipuclari) ? o.ipuclari.filter(i => i && typeof i.tuzak === "string" && typeof i.ipucu === "string").slice(0, 14) : [],
+                 seviyorum: o.seviyorum === true }));
+}
+function profilOku() { try { return profilTemizle(JSON.parse(localStorage.getItem(PROFIL) || "[]")); } catch (e) { return []; } }
+let profil = profilOku(), profilKodAcik = false;
+function profilYaz() { try { localStorage.setItem(PROFIL, JSON.stringify(profil)); } catch (e) { /* yalnızca bu oturumda kalır */ } }
+function profildeMi(id) { return profil.some(o => o.oyun_id === id); }
+function profilOzeti(k) {
+  return { oyun_id: k.oyun_id, ad: k.ad, ikon: ikonAdresi(k, 160) ? k.ikon : null, renk: k.renk, puan: k.puan,
+           tuzaklar: tuzaklar(k).map(t => t.ad), ipuclari: (k.ipuclari || []).map(i => ({ tuzak: i.tuzak, ipucu: i.ipucu })), seviyorum: false };
+}
+function profileEkle(k, sessiz) {
+  const eski = profil.find(o => o.oyun_id === k.oyun_id), yeni = profilOzeti(k);
+  if (eski) { yeni.seviyorum = eski.seviyorum; profil = profil.map(o => o.oyun_id === k.oyun_id ? yeni : o); }
+  else if (profil.length >= PROFIL_SINIR) { if (!sessiz) durum(`Profilinde en fazla ${PROFIL_SINIR} oyun olabilir. Önce birini çıkar.`, true); return; }
+  else profil = [yeni, ...profil];
+  profilYaz(); profilCiz();
+  if (!sessiz && !eski) toastFn(`${k.ad} profiline eklendi`, () => { profil = profil.filter(o => o.oyun_id !== k.oyun_id); profilYaz(); profilCiz(); });
+}
+function profildenCikar(id) {
+  const d = [...profil], o = profil.find(x => x.oyun_id === id);
+  profil = profil.filter(x => x.oyun_id !== id); profilYaz(); profilCiz();
+  if (o) toastFn(`${o.ad} profilinden çıkarıldı`, () => { profil = d; profilYaz(); profilCiz(); });
+}
+function toastFn(yazi, fn) { toast(yazi, null); geriAlFn = fn; }
+function profilKodu() {
+  const veri = profil.map(o => ({ p: o.oyun_id, a: o.ad, i: o.ikon, r: o.renk, s: o.puan, t: o.tuzaklar, h: o.ipuclari.map(x => [x.tuzak, x.ipucu]), v: o.seviyorum ? 1 : 0 }));
+  return KOD_ON + btoa(unescape(encodeURIComponent(JSON.stringify(veri))));
+}
+function profilKodunuCoz(kod) {
+  kod = (kod || "").trim();
+  if (!kod.startsWith(KOD_ON) || kod.length > 200000) return null;
+  try {
+    const v = JSON.parse(decodeURIComponent(escape(atob(kod.slice(KOD_ON.length)))));
+    if (!Array.isArray(v)) return null;
+    return profilTemizle(v.map(o => ({ oyun_id: o.p, ad: o.a, ikon: o.i, renk: o.r, puan: o.s, tuzaklar: o.t,
+                                       ipuclari: Array.isArray(o.h) ? o.h.map(x => ({ tuzak: x && x[0], ipucu: x && x[1] })) : [], seviyorum: o.v === 1 })));
+  } catch (e) { return null; }
+}
+function profilCiz() {
+  const ic = $("profilIc");
+  if (!ic) return;
+  $("profilBaslik").textContent = profil.length ? `Profilim (${profil.length} oyun)` : "Profilim";
+  ic.replaceChildren();
+  ic.append(el("p", "bilgi-giris", "Oynadığın oyunları ekle; hangi tuzaklarla karşılaştığını görelim ve sana özel yeşil oyunlar önerelim."));
+  const eklenebilir = kartlar.filter(k => !profildeMi(k.oyun_id));
+  if (!profil.length) {
+    ic.append(el("p", "ipucu-yazi", "Henüz profilinde oyun yok. Bir oyunun kartını aç ve “Bu oyunu oynuyorum” düğmesine bas ya da aşağıdan seç."));
+  } else {
+    const say = r => profil.filter(o => o.renk === r).length, n = profil.length;
+    ic.append(el("h4", "", "Tuzak profilim"));
+    const cubuk = el("div", "profil-cubuk");
+    cubuk.setAttribute("role", "img");
+    cubuk.setAttribute("aria-label", `${say("kirmizi")} kırmızı, ${say("sari")} sarı, ${say("yesil")} yeşil oyun`);
+    [["kirmizi", "var(--kirmizi)"], ["sari", "var(--sari)"], ["yesil", "var(--yesil)"]].forEach(([r, c]) => {
+      if (!say(r)) return;
+      const p = el("span"); p.style.width = (100 * say(r) / n) + "%"; p.style.background = c; cubuk.append(p);
+    });
+    ic.append(el("p", "profil-ozet", `Oynadığın ${n} oyunun ${say("kirmizi")} tanesi kırmızı, ${say("sari")} tanesi sarı, ${say("yesil")} tanesi yeşil.`), cubuk);
+    const sayac = new Map();
+    profil.forEach(o => new Set(o.tuzaklar).forEach(t => sayac.set(t, (sayac.get(t) || 0) + 1)));
+    const enCok = [...sayac.entries()].sort((a, b) => b[1] - a[1] || trAd(a[0]).localeCompare(trAd(b[0]), "tr")).slice(0, 3);
+    if (enCok.length) {
+      const ul = el("ul", "tuzak-liste");
+      enCok.forEach(([t, c]) => {
+        const li = el("li");
+        li.append(el("b", "", `${trAd(t)}: ${c} oyununda`));
+        const ip = profil.flatMap(o => o.ipuclari).find(i => i.tuzak === t);
+        if (ip) li.append(el("span", "", ip.ipucu));
+        ul.append(li);
+      });
+      ic.append(el("p", "", "En sık karşılaştığın tuzaklar:"), ul);
+    } else ic.append(el("p", "ipucu-yazi", "Oyunlarında belirgin bir tuzak bulunmadı."));
+    ic.append(el("h4", "", "Oynadığım oyunlar"));
+    const liste = el("div", "profil-liste");
+    profil.forEach(o => {
+      const r = el("div", "profil-oyun"); r.dataset.renk = o.renk;
+      const m = el("span", "m");
+      m.append(el("b", "", o.ad), el("small", "", `${RENK[o.renk][1]} ${RENK[o.renk][0]} · ${o.puan} puan`));
+      const kalp = el("button", "kucuk-dugme kalp", "♥"); kalp.type = "button";
+      kalp.setAttribute("aria-pressed", String(o.seviyorum)); kalp.setAttribute("aria-label", `${o.ad}: seviyorum`);
+      kalp.title = "Seviyorum: öneriler buna benzesin";
+      kalp.addEventListener("click", () => { o.seviyorum = !o.seviyorum; profilYaz(); profilCiz(); });
+      const x = el("button", "kucuk-dugme", "×"); x.type = "button"; x.setAttribute("aria-label", `${o.ad} oyununu profilden çıkar`);
+      x.addEventListener("click", () => profildenCikar(o.oyun_id));
+      r.append(gorsel(o.ikon ? o : null, o.ad), m, kalp, x);
+      liste.append(r);
+    });
+    ic.append(liste);
+  }
+  if (eklenebilir.length) {
+    const g = el("div", "secimler");
+    eklenebilir.forEach(k => { const b = el("button", "secim", "＋ " + k.ad); b.type = "button"; b.addEventListener("click", () => profileEkle(k)); g.append(b); });
+    ic.append(el("h4", "", "Açık kartlarından ekle"), g);
+  }
+  if (profil.length) {
+    ic.append(el("h4", "", "Profilime göre öneriler"));
+    const yas = (YASLAR.find(y => y[0] === tercih.yas) || YASLAR[0])[1];
+    ic.append(el("p", "ipucu-yazi", `Yaş grubu: ${yas}. Bunu ve türleri “Bana oyun öner” bölümünden değiştirebilirsin. ♥ ile işaretlediğin oyunlar öncelikli kullanılır.`));
+    const b = el("button", "oner-btn"); b.type = "button"; b.id = "profilOnerBtn";
+    b.append(el("span", "", "PROFİLİME GÖRE ÖNER"));
+    const d = el("p", "durum oner-durum"); d.setAttribute("role", "status");
+    const sonuc = el("div", "oner-sonuclar");
+    b.addEventListener("click", () => profilOner(b, d, sonuc));
+    ic.append(b, d, sonuc);
+  }
+  ic.append(el("h4", "", "Profilini taşı ya da sil"));
+  const satir = el("div", "dugme-satiri");
+  const kopya = el("button", "ikincil", "Profil kodunu göster"); kopya.type = "button";
+  const yukle = el("button", "ikincil", "Profil kodu yükle"); yukle.type = "button";
+  const sil = el("button", "ikincil tehlike", "Profilimi sil"); sil.type = "button";
+  satir.append(kopya, yukle); if (profil.length) satir.append(sil);
+  ic.append(satir);
+  const kutu = el("div");
+  ic.append(kutu);
+  kopya.disabled = !profil.length;
+  kopya.addEventListener("click", () => {
+    kutu.replaceChildren();
+    const t = el("textarea", "profil-kod"); t.readOnly = true; t.value = profilKodu(); t.setAttribute("aria-label", "Profil kodu");
+    const k2 = el("button", "ikincil", "Kopyala"); k2.type = "button";
+    k2.addEventListener("click", async () => { t.select(); try { await navigator.clipboard.writeText(t.value); k2.textContent = "Kopyalandı"; } catch (e) { k2.textContent = "Seçildi: Ctrl+C ile kopyala"; } });
+    kutu.append(t, el("div", "dugme-satiri")); kutu.lastChild.append(k2);
+  });
+  yukle.addEventListener("click", () => {
+    kutu.replaceChildren();
+    const t = el("textarea", "profil-kod"); t.placeholder = "ORK1: ile başlayan profil kodunu buraya yapıştır"; t.setAttribute("aria-label", "Yüklenecek profil kodu");
+    const k2 = el("button", "ikincil", "Yükle"), hata = el("p", "durum"); k2.type = "button";
+    k2.addEventListener("click", () => {
+      const yeni = profilKodunuCoz(t.value);
+      if (!yeni) { hata.textContent = "Bu profil kodu okunamadı."; hata.classList.add("hata"); return; }
+      const d0 = [...profil]; profil = yeni; profilYaz(); profilCiz();
+      toastFn(`Profil yüklendi (${yeni.length} oyun)`, () => { profil = d0; profilYaz(); profilCiz(); });
+    });
+    kutu.append(t, el("div", "dugme-satiri"), hata); kutu.children[1].append(k2);
+  });
+  sil.addEventListener("click", () => {
+    const d0 = [...profil]; profil = []; profilYaz(); profilCiz();
+    toastFn("Profilin silindi", () => { profil = d0; profilYaz(); profilCiz(); });
+  });
+  ic.append(el("p", "profil-not", "Profilin yalnızca bu tarayıcıda saklanır; hesap, e-posta ya da şifre gerekmez. Tarayıcı verilerini silersen profil de silinir. Başka bir cihaza taşımak için profil kodunu kullan."));
+}
+async function profilOner(b, d, sonuc) {
+  b.disabled = true; d.classList.remove("hata"); d.textContent = "Öneriler hazırlanıyor…"; sonuc.replaceChildren();
+  const sevilen = profil.filter(o => o.seviyorum), kaynak = (sevilen.length ? sevilen : profil).slice(0, 8);
+  const p = new URLSearchParams({ yas: tercih.yas, tur: tercih.turler.join(","), ucretsiz: tercih.ucretsiz ? "1" : "0",
+                                  begen: kaynak.map(o => o.oyun_id).join(","),
+                                  acik: [...new Set([...profil.map(o => o.oyun_id), ...kartlar.map(k => k.oyun_id)])].slice(0, 12).join(",") });
+  try {
+    const r = await fetch("/api/oneri?" + p.toString());
+    const j = await r.json();
+    if (j.hata || !Array.isArray(j.oneriler)) { d.textContent = j.hata || "Öneriler alınamadı."; d.classList.add("hata"); return; }
+    if (!j.oneriler.length) { d.textContent = "Bu profile uyan yeşil kartlı oyun bulamadık. “Bana oyun öner” bölümünde yaş ya da ücret seçimini değiştirmeyi dene."; return; }
+    const adlar = Object.fromEntries(profil.map(o => [o.oyun_id, o.ad]));
+    d.textContent = `Profiline göre ${j.oneriler.length} yeşil oyun:`;
+    j.oneriler.forEach(o => {
+      const a = /^[\w.]+$/.test(o.play_id || "") ? el("a", "oner-oge") : el("div", "oner-oge");
+      if (a.tagName === "A") { a.href = "https://play.google.com/store/apps/details?id=" + o.play_id; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      const m = el("span", "m");
+      m.append(el("b", "", o.ad), el("small", "", ["★ " + sayi(o.puan), o.yas_tr, o.ucretsiz ? "ücretsiz" : "ücretli", o.tur_ad].filter(Boolean).join(" · ")));
+      if (o.benzedigi && adlar[o.benzedigi]) m.append(el("span", "neden", "Benzer: " + adlar[o.benzedigi]));
+      if (o.tur_uyumu) m.append(el("span", "neden", "Sevdiğin tür: " + o.tur_ad));
+      if (!o.tur_uyumu && !o.benzedigi) m.append(el("span", "neden", "Yüksek puanlı yeşil oyun"));
+      a.append(gorsel(o.ikon ? o : null, o.ad), m);
+      sonuc.append(a);
+    });
+    const not = el("p", "oner-not", "Önerilerin hepsi yeşil kartlı: yorumlarda az tuzak bulundu demektir, tamamen tuzaksız demek değildir.");
+    if (j.eksik && j.eksik.length) not.textContent += " " + j.eksik.map(x => adlar[x] || x).join(", ") + " için benzerlik hesaplanamadı.";
+    sonuc.append(not);
+  } catch (e) { d.textContent = "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene."; d.classList.add("hata"); }
+  finally { b.disabled = false; }
+}
 const BILGI = "oyun-risk-bilgi-kapali";
 try { if (localStorage.getItem(BILGI) === "1") $("bilgi").open = false; } catch (e) { /* depolama kapalı: kart açık kalır */ }
 $("bilgi").addEventListener("toggle", () => {

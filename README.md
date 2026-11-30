@@ -90,6 +90,9 @@ Each card also has a "For families" box (`src/aile.py`); it never changes the co
 - **Recommend me a game** (live demo): age group, favourite genres, liked games among the open cards and a
   free-only option give six green-card suggestions with the reason for each. Answers stay in the browser and
   recommendation requests are not logged. Usefulness has not been tested with users.
+- **My profile** (live demo, no account): games the visitor plays, a trap summary (colour shares, most common traps
+  with family tips) and suggestions similar to liked games. Stored only in the browser; a profile code moves it to
+  another device. A login-based version is postponed until the age, consent and data-transfer questions are settled.
 - Adding the 347 iOS games to training changed Play AUC by only +0.003 on average
   (`src/27_ios_ekleme_kontrolu.py`), so the system was kept as is and the test set stays clean.
 
