@@ -43,6 +43,8 @@ _ikon_dosya = VERI / "model" / "yesil_ikonlar.json"      # öneri kartlarının 
 YESIL_IKON = json.load(open(_ikon_dosya, encoding="utf-8")) if _ikon_dosya.exists() else {}
 _TABLO = SISTEM.get("alternatifler") or {}
 TABLO_VEKTOR = {a["play_id"]: a["vektor"] for a in _TABLO.get("oyunlar", [])}
+TABLO_TUR = {a["play_id"]: a["tur"] for a in _TABLO.get("oyunlar", [])}
+TARANAN_TUR = {}                    # kartı üretilen oyunların Play türü
 TARANAN_VEKTOR = {}                 # kartı üretilen oyunların açıklama vektörü (oyun bazında; kişi bilgisi yok)
 ONERI_ISTEK, ONERI_DAKIKA = {}, 20  # "Bana oyun öner": adres başına dakikada en çok 20 istek
 PAKET = re.compile(r"^[A-Za-z][\w]*(\.[A-Za-z_][\w]*)+$")
@@ -151,6 +153,7 @@ def kart_hazirla(q):
             if len(TARANAN_VEKTOR) >= 2000:
                 TARANAN_VEKTOR.pop(next(iter(TARANAN_VEKTOR)))
             TARANAN_VEKTOR[paket] = aile.vektor(aciklama, _TABLO["idf"])
+            TARANAN_TUR[paket] = bilgi.get("genreId")
     notlar = []
     if arama:
         notlar.append(f"“{arama}” araması: ilk oyun sonucu {bilgi.get('title') or paket} seçildi.")
@@ -169,6 +172,22 @@ def kart_hazirla(q):
         u = YESIL_IKON.get(a["play_id"]) or ""
         a["ikon"] = u if IKON.match(u) else None
     return k
+
+
+def vektor_getir(paket):
+    """Kartı bu sunucuda üretilmemiş bir oyunun açıklama vektörü (Google Play'den bir kez çekilir, saklanır)."""
+    try:
+        with AYNI_ANDA:
+            b = app(paket, lang="en", country="us")
+    except Exception:
+        return None
+    v = aile.vektor((b.get("summary") or "") + " " + veri_seti.html_temizle(b.get("description")), _TABLO["idf"])
+    with KAYIT_KILIDI:
+        if len(TARANAN_VEKTOR) >= 2000:
+            TARANAN_VEKTOR.pop(next(iter(TARANAN_VEKTOR)))
+        TARANAN_VEKTOR[paket] = v
+        TARANAN_TUR[paket] = b.get("genreId")
+    return v
 
 
 class Istek(BaseHTTPRequestHandler):
@@ -209,13 +228,19 @@ class Istek(BaseHTTPRequestHandler):
         turler = [t for t in al("tur").split(",") if t in aile.TUR_GRUP][:10]
         begen = [p for p in al("begen").split(",") if PAKET.match(p)][:8]
         acik = [p for p in al("acik").split(",") if PAKET.match(p)][:12]
-        vektor, eksik = {}, []
+        vektor, eksik, cekilen = {}, [], 0
         for p in begen:
             v = TARANAN_VEKTOR.get(p) or TABLO_VEKTOR.get(p)
+            if not v and cekilen < 3 and _TABLO.get("idf"):   # istek başına en çok 3 Play çekimi
+                cekilen += 1
+                v = vektor_getir(p)
             if v:
                 vektor[p] = v
             else:
                 eksik.append(p)
+        if not turler and vektor:                         # tür seçilmediyse sevilen oyunların türleri kullanılır
+            oyun_tur = {TARANAN_TUR.get(p) or TABLO_TUR.get(p) for p in vektor}
+            turler = [t for t, (_, kume) in aile.TUR_GRUP.items() if kume & oyun_tur]
         liste, havuz = aile.kisisel_oneriler(_TABLO, yas, turler, al("ucretsiz") == "1", vektor, set(acik) | set(begen))
         for o in liste:
             u = YESIL_IKON.get(o["play_id"]) or ""
