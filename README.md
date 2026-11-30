@@ -87,12 +87,10 @@ Each card also has a "For families" box (`src/aile.py`); it never changes the co
   Teen, Play rating ≥ 4.0, no horror, same genre first); these may not resemble the original game. On the 233 red
   development cards, 362 of the 699 suggestions are general. The list of green games stays out of this repository
   because it is derived from the vote data, so without it the demo shows a letter instead of the game icon.
-- **Recommend me a game** (live demo): age group, favourite genres, liked games among the open cards and a
-  free-only option give six green-card suggestions with the reason for each. Answers stay in the browser and
-  recommendation requests are not logged. Usefulness has not been tested with users.
 - **My profile** (live demo, no account): games the visitor plays, a trap summary (colour shares, most common traps
-  with family tips) and suggestions similar to liked games. Stored only in the browser; a profile code moves it to
-  another device. A login-based version is postponed until the age, consent and data-transfer questions are settled.
+  with family tips) and six green suggestions similar to liked games, filtered by age group and an optional free-only
+  choice, each with its reason. Stored only in the browser; a profile code moves it to another device, and suggestion
+  requests are not logged. Usefulness has not been tested with users. A login-based version was considered and not built.
 - Adding the 347 iOS games to training changed Play AUC by only +0.003 on average
   (`src/27_ios_ekleme_kontrolu.py`), so the system was kept as is and the test set stays clean.
 
