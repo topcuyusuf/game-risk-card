@@ -27,8 +27,9 @@ Samsung Innovation Campus (AI) capstone, in cooperation with Yeşilay. Author: Y
      "Competitive multiplayer" category, paid "Remove ads" products; if Google Play says the game
      has no ads, ad detections are dropped (only 5 of 186 such games had an ad trap by vote);
    - the general model as a "second opinion" and for an extra screen-time warning; if the rule
-     score is yellow but the model says red, the card is raised to red (those games were 88% dark
-     in development, 86% in the test) and the card says why.
+     score is yellow but the model says red, the card is raised to red and the card says why
+     (44 games in development, 8 in the test; of those with a dark / not dark label, 38 of 43 and
+     6 of 7 were dark).
 3. Card colour = transparent weighted score (`src/18_kural_karti.py`): Variable Rewards 3;
    Advertisements, Wait To Play, Grinding 2; others 1. 0–1 green, 2–4 yellow, ≥ 5 red.
 4. The frozen system (`src/sistem.py`) is shared by the unvoted-game cards, the independent test
