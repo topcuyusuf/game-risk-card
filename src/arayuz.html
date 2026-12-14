@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oyun Risk Kartı</title>
 <link rel="icon" type="image/webp" href="/logo.webp">
+<script>
+/* Dil sayfa çizilmeden seçilir: ?lang=en / ?lang=tr > kayıtlı tercih > tarayıcının dilleri */
+(function () {
+  var d = new URLSearchParams(location.search).get("lang");
+  if (d !== "tr" && d !== "en") { try { d = localStorage.getItem("oyun-risk-dil"); } catch (e) { d = null; } }
+  if (d !== "tr" && d !== "en") d = (navigator.languages || [navigator.language || "tr"]).some(function (x) { return /^tr\b/i.test(x); }) ? "tr" : "en";
+  document.documentElement.lang = d;
+  document.title = d === "en" ? "Game Risk Card" : "Oyun Risk Kartı";
+})();
+</script>
 <style>
+html[lang="en"] [data-dil="tr"], html[lang="tr"] [data-dil="en"] { display: none !important; }
 :root {
   color-scheme: light;
   --zemin: #f6f5f2; --kart: #ffffff; --kart2: #fbfaf7; --metin: #1d1d1b; --soluk: #66655f; --cizgi: #e3e1dc;
@@ -341,25 +352,34 @@ form { width: 100%; max-width: 680px; margin: 0 auto; }
 .profilim .secimler { margin-top: 4px; }
 .profil-not { margin: 10px 0 0; color: var(--soluk); font-size: 12.5px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.diller { position: absolute; top: 14px; right: 52px; z-index: 2; display: flex; height: 44px; padding: 3px; gap: 2px;
+  border: 1px solid var(--cizgi); border-radius: 10px; background: var(--kart); }
+.diller button { min-width: 40px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: var(--soluk); font-size: 13px; font-weight: 700; }
+.diller button[aria-pressed="true"] { background: var(--vurgu); color: var(--vurgu-yazi); }
+@media (max-width: 620px) { .diller { top: 8px; } }
 </style>
 </head>
 <body>
 <div class="sayfa">
   <header>
     <button class="tema" id="tema" type="button" aria-label="Açık ya da koyu temaya geç">☾</button>
-    <img class="logo" src="/meme.webp?v=2" width="1024" height="1024" alt="Dört karelik karikatür: Bir kişi sineklerin, farelerin ve ayıların tuzağa düşmesine şaşırıyor; son karede kendisi telefonunda kırmızı kartlı bir oyuna takılmış durumda.">
-    <h1>Oyun Risk Kartı</h1>
-    <p class="alt">Bir oyunun ekran süresini artıran tasarım tuzaklarını oyuncu yorumlarından okur; yeşil, sarı ya da kırmızı kart verir.</p>
+    <div class="diller" role="group" aria-label="Dil / Language">
+      <button type="button" data-sec="tr" lang="tr" aria-label="Türkçe">TR</button><button type="button" data-sec="en" lang="en" aria-label="English">EN</button>
+    </div>
+    <img class="logo" data-dil="tr" src="/meme.webp?v=2" loading="lazy" width="1024" height="1024" alt="Dört karelik karikatür: Bir kişi sineklerin, farelerin ve ayıların tuzağa düşmesine şaşırıyor; son karede kendisi telefonunda kırmızı kartlı bir oyuna takılmış durumda.">
+    <img class="logo" data-dil="en" src="/meme_en.webp" loading="lazy" width="1024" height="1024" alt="Four-panel cartoon: a person wonders how flies, mice and bears fall into traps; in the last panel they are hooked on a red-card game on their own phone.">
+    <h1><span data-dil="tr">Oyun Risk Kartı</span><span data-dil="en">Game Risk Card</span></h1>
+    <p class="alt"><span data-dil="tr">Bir oyunun ekran süresini artıran tasarım tuzaklarını oyuncu yorumlarından okur; yeşil, sarı ya da kırmızı kart verir.</span><span data-dil="en">Reads player reviews to find the design traps that increase a game’s screen time, and gives it a green, yellow or red card.</span></p>
     <form id="form">
       <input id="q" maxlength="300" placeholder="Oyun adı ya da Google Play bağlantısı" aria-label="Oyun adı ya da Google Play bağlantısı" autocomplete="off">
-      <button id="btn" aria-label="Kartı üret"><svg class="oynat" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.3v15.4a1.3 1.3 0 0 0 2 1.1l11.8-7.7a1.3 1.3 0 0 0 0-2.2L8.5 3.2a1.3 1.3 0 0 0-2 1.1z"/></svg><span>KARTI ÜRET</span></button>
+      <button id="btn" aria-label="Kartı üret"><svg class="oynat" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.3v15.4a1.3 1.3 0 0 0 2 1.1l11.8-7.7a1.3 1.3 0 0 0 0-2.2L8.5 3.2a1.3 1.3 0 0 0-2 1.1z"/></svg><span data-dil="tr">KARTI ÜRET</span><span data-dil="en">GET THE CARD</span></button>
     </form>
     <div class="oneri" id="oneri"></div>
     <p class="durum" id="durum" role="status"></p>
   </header>
   <details class="bilgi" id="bilgi" open>
-    <summary><span class="bilgi-simge" aria-hidden="true">?</span><span>Nedir bu Oyun Risk Kartı?</span><span class="bilgi-ok" aria-hidden="true">⌄</span></summary>
-    <div class="bilgi-ic">
+    <summary><span class="bilgi-simge" aria-hidden="true">?</span><span data-dil="tr">Nedir bu Oyun Risk Kartı?</span><span data-dil="en">What is the Game Risk Card?</span><span class="bilgi-ok" aria-hidden="true">⌄</span></summary>
+    <div class="bilgi-ic" data-dil="tr">
       <p class="bilgi-giris">Bazı mobil oyunlar, seni ekranda daha uzun tutmak için <b>tasarım tuzakları</b> kullanır: günlük ödüller, bekleme süreleri, rastgele ödül sandıkları gibi. <b>Oyun Risk Kartı</b>, bir oyunun oyuncu yorumlarını okuyup bu tuzakları arar ve sonucu tek bir renkle gösterir.</p>
       <ol class="adimlar">
         <li><b>Oyunun adını yaz</b><span>ya da Google Play bağlantısını yapıştır.</span></li>
@@ -373,6 +393,20 @@ form { width: 100%; max-width: 680px; margin: 0 auto; }
       </ul>
       <p class="bilgi-not">Kart bir tahmindir, oyun hakkında kesin hüküm değildir. Amaç oyunları yasaklamak değil, bilinçli seçim yapmana yardımcı olmak.</p>
     </div>
+    <div class="bilgi-ic" data-dil="en">
+      <p class="bilgi-giris">Some mobile games use <b>design traps</b> to keep you on the screen longer, such as daily rewards, waiting times and random reward chests. The <b>Game Risk Card</b> reads a game’s player reviews, looks for these traps and shows the result as a single colour.</p>
+      <ol class="adimlar">
+        <li><b>Type the game’s name</b><span>or paste its Google Play link.</span></li>
+        <li><b>Let it read the reviews</b><span>A new game can take about 20 seconds.</span></li>
+        <li><b>See your card</b><span>Click the card to read the reasons and family tips.</span></li>
+      </ol>
+      <ul class="renkler">
+        <li data-renk="yesil"><span class="rozet"><span>✓</span><span>GREEN</span></span><span>Few traps found; this does not mean trap-free.</span></li>
+        <li data-renk="sari"><span class="rozet"><span>!</span><span>YELLOW</span></span><span>Some traps found; keep an eye on your playing time.</span></li>
+        <li data-renk="kirmizi"><span class="rozet"><span>▲</span><span>RED</span></span><span>High trap risk; setting a time limit is a good idea.</span></li>
+      </ul>
+      <p class="bilgi-not">The card is an estimate, not a final verdict on the game. The aim is not to ban games but to help you make an informed choice.</p>
+    </div>
   </details>
   <details class="bilgi profilim" id="profilim">
     <summary><span class="bilgi-simge" aria-hidden="true">☺</span><span id="profilBaslik">Profilim</span><span class="bilgi-ok" aria-hidden="true">⌄</span></summary>
@@ -381,15 +415,17 @@ form { width: 100%; max-width: 680px; margin: 0 auto; }
   <div class="arac">
     <span id="filtreler" style="display:contents"></span>
     <span class="sayac" id="sayac"></span>
-    <button class="temizle" id="temizle" type="button">Tümünü temizle</button>
+    <button class="temizle" id="temizle" type="button"><span data-dil="tr">Tümünü temizle</span><span data-dil="en">Clear all</span></button>
   </div>
   <main class="izgara" id="izgara" aria-label="Açık oyun kartları"></main>
-  <footer>Kart oyuncu yorumlarından otomatik çıkarılmıştır; kesin hüküm değildir.
+  <footer><span data-dil="tr">Kart oyuncu yorumlarından otomatik çıkarılmıştır; kesin hüküm değildir.
     Model eğitimi: darkpattern.games oyuncu oyları (izinle, ticari olmayan kullanım).
-    Yorumlar ve mağaza bilgisi: Google Play.</footer>
+    Yorumlar ve mağaza bilgisi: Google Play.</span><span data-dil="en">The card is generated automatically from player reviews; it is not a final verdict.
+    Model training: darkpattern.games player votes (with permission, non-commercial use).
+    Reviews and store information: Google Play.</span></footer>
 </div>
 <dialog id="panel" aria-labelledby="panelAd"></dialog>
-<div class="toast" id="toast" role="status"><span id="toastYazi"></span><button id="geriAl" type="button">Geri al</button></div>
+<div class="toast" id="toast" role="status"><span id="toastYazi"></span><button id="geriAl" type="button"><span data-dil="tr">Geri al</span><span data-dil="en">Undo</span></button></div>
 <script>
 "use strict";
 const SINIR = 12, DEPO = "oyun-risk-kartlari-v1", TEMA = "oyun-risk-tema";
@@ -397,6 +433,69 @@ const ORNEKLER = [["8 Ball Pool", "com.miniclip.eightballpool"], ["Monument Vall
                   ["Candy Crush Saga", "com.king.candycrushsaga"]];
 const RENK = { yesil: ["YEŞİL", "✓"], sari: ["SARI", "!"], kirmizi: ["KIRMIZI", "▲"] };
 const RENK_AD = { yesil: "yeşil", sari: "sarı", kirmizi: "kırmızı" };
+const RENK_EN = { yesil: "GREEN", sari: "YELLOW", kirmizi: "RED" };
+const DIL = "oyun-risk-dil";
+let dil = document.documentElement.lang === "en" ? "en" : "tr";
+const L = (tr, en) => dil === "en" ? en : tr;
+const renkYazi = r => L(RENK[r][0], RENK_EN[r]);
+const oyunSay = n => n + (n === 1 ? " game" : " games");
+/* Sunucu kart metinlerini Türkçe üretir (kart kuralları değişmesin diye); İngilizceleri burada kurulur.
+   Böylece tarayıcıda saklı eski kartlar da çevrilir. Tanınmayan metin olduğu gibi gösterilir. */
+const SABIT_EN = {
+  "Zamansal": "Time-based", "Sosyal": "Social", "Psikolojik": "Psychological",
+  "Herkes": "Everyone", "10 yaş ve üzeri": "Ages 10+", "Genç (13+)": "Teen (13+)", "Yetişkin (17+)": "Mature (17+)",
+  "Macera": "Adventure", "Bulmaca": "Puzzle", "Strateji": "Strategy", "Aksiyon": "Action", "Simülasyon": "Simulation",
+  "Rol yapma": "Role-playing", "Spor ve yarış": "Sports & racing", "Kutu ve kart": "Board & card", "Müzik": "Music",
+  "Gündelik ve eğitici": "Casual & educational", "Diğer": "Other",
+  "yüksek olasılık": "high probability",
+  "olası — yorumlar gerçek zamanlı çevrim içi bir oyuna işaret ediyor (maç ya da saldırı sırasında oyun duraklatılamaz)":
+    "likely — reviews point to a real-time online game (it cannot be paused during a match or an attack)",
+  "Oyunun adını ya da Google Play bağlantısını girin.": "Enter the game’s name or its Google Play link.",
+  "Bu uygulama Google Play'de (ABD mağazası) bulunamadı.": "This app was not found on Google Play (US store).",
+  "Çok fazla istek. Lütfen bir dakika sonra tekrar deneyin.": "Too many requests. Please try again in a minute."
+};
+const KALIP_EN = [
+  [/Bu renkteki oyunlarda oyuncuların tuzakların çoğunu doğruladığı oran: %(\d+)/g, "In $1% of the games with this colour, players confirmed most of the traps."],
+  [/Gerçek oynama kayıtlarında \(Steam, (\d+) oyun\) oyuncular bu renkteki oyunlara, kendi diğer oyunlarına göre /g, "In real play records (Steam, $1 games), compared with their other games, players spend "],
+  [/yaklaşık %(\d+) daha az zaman ayırıyor\./g, "about $1% less time on games of this colour."],
+  [/yaklaşık %(\d+) daha fazla zaman ayırıyor\./g, "about $1% more time on games of this colour."],
+  [/yaklaşık aynı zaman ayırıyor\./g, "about the same time on games of this colour."],
+  [/Tuzak puanı (\d+) \(SARI\), ancak yorumların genel tonuna bakan model bu oyunu KIRMIZI görüyor; kart kırmızıya yükseltildi\./g,
+    "The trap score is $1 (YELLOW), but the model that looks at the overall tone of the reviews sees this game as RED, so the card was raised to red."],
+  [/Yorumların genel tonuna bakan model bu oyunu YEŞİL görüyor; sonuç belirsiz olabilir\./g, "The model that looks at the overall tone of the reviews sees this game as GREEN, so the result may be uncertain."],
+  [/Yorumların genel tonuna bakan model bu oyunu KIRMIZI görüyor; sonuç belirsiz olabilir\./g, "The model that looks at the overall tone of the reviews sees this game as RED, so the result may be uncertain."],
+  [/model yüksek olasılık veriyor/g, "the model gives a high probability"],
+  [/tipik oyunun ([\d.]+) katı konuşuluyor/g, "mentioned $1 times as often as in a typical game"],
+  [/App Store içerik beyanı: /g, "App Store content advisory: "], [/Google Play kategorisi: /g, "Google Play category: "],
+  [/App Store’da satılan ürün: /g, "Product sold on the App Store: "],
+  [/“([^”]*)” araması: ilk oyun sonucu (.+?) seçildi\./g, "Search for “$1”: the first game result, $2, was used."],
+  [/Uyarı: bu uygulama oyun kategorisinde değil; kart oyunlar için tasarlandı\./g, "Warning: this app is not in a game category; the card is designed for games."],
+  [/Az yorum var; sonuç daha belirsiz\./g, "There are few reviews, so the result is less certain."],
+  [/Google Play'de “([^”]*)” için oyun bulunamadı\. Başka bir ad ya da oyunun bağlantısını deneyin\./g, "No game was found on Google Play for “$1”. Try another name or the game’s link."],
+  [/Yeterli İngilizce yorum yok \((\d+)\)\. Kart üretilemedi\./g, "There are not enough English reviews ($1), so no card could be made."]
+];
+function sv(m) {
+  if (dil !== "en" || typeof m !== "string") return m;
+  if (Object.prototype.hasOwnProperty.call(SABIT_EN, m)) return SABIT_EN[m];
+  return KALIP_EN.reduce((y, [k, e]) => y.replace(k, e), m);
+}
+const IPUCU_EN = {
+  "Playing by Appointment": "The game wants you to log in at set times. Turn off notifications; you decide when to play, not the game.",
+  "Daily Rewards": "Daily rewards build a habit of opening the game every day. Talk about how missing a day is fine, and turn off notifications.",
+  "Grinding": "Repetitive tasks make sessions longer. Set a time limit per session (Google Family Link / iPhone Screen Time).",
+  "Advertisements": "Ads interrupt the game and can lead to other apps. Choose the ad-free version if there is one; if the game works offline, play in airplane mode.",
+  "Infinite Treadmill": "The game has no end. Agree on a time limit at the start instead of “we’ll stop when it’s finished”.",
+  "Can't Pause or Save": "You cannot leave in the middle of a match. Give a “last match” warning before time runs out, and do not start a new match if there is no time left for it.",
+  "Wait To Play": "Waiting times create a “come back soon” loop. Turn off “energy is full” notifications.",
+  "Fear of Missing Out": "Limited-time events create a sense of rush. Talk about how missing an event is fine.",
+  "Social Obligation / Guilds": "Responsibility to a team or guild makes it harder to stop. Go over the times of guild events together.",
+  "Competition": "Rankings and rivalry create the urge to play “one more match”. A limit on the number of matches may be easier than a time limit.",
+  "Variable Rewards": "Chests and chance rewards depend on luck and can lead to spending. Lock in-app purchases with a password and set a spending limit.",
+  "Invested / Endowed Value": "Time and money already spent make it harder to stop. Talk about how taking a break does not erase the effort.",
+  "Badges / Endowed Progress": "Badges and progress bars create an urge to complete things. Set your own goals instead of the game’s.",
+  "Complete the Collection": "The urge to complete a collection makes playing time longer. Talk about how it does not have to be completed."
+};
+const ipucuYazi = i => dil === "en" && IPUCU_EN[i.tuzak] || i.ipucu;
 const TUZAK_TR = {
   "Playing by Appointment": "Belirli Saatte Oynatma", "Daily Rewards": "Günlük Ödüller", "Grinding": "Sürekli Kasma",
   "Advertisements": "Reklamlar", "Infinite Treadmill": "Bitmeyen Oyun Döngüsü", "Can't Pause or Save": "Durdurma/Kaydetme Yok",
@@ -405,8 +504,8 @@ const TUZAK_TR = {
   "Invested / Endowed Value": "Yatırılan Emek ve Değer", "Badges / Endowed Progress": "Rozetler / Hazır İlerleme",
   "Complete the Collection": "Koleksiyonu Tamamlama"
 };
-const trAd = ad => TUZAK_TR[ad] || ad;
-const trMetin = m => Object.keys(TUZAK_TR).reduce((y, ad) => y.split(ad).join(TUZAK_TR[ad]), String(m));
+const trAd = ad => L(TUZAK_TR[ad] || ad, ad);
+const trMetin = m => dil === "en" ? sv(String(m)) : Object.keys(TUZAK_TR).reduce((y, ad) => y.split(ad).join(TUZAK_TR[ad]), String(m));
 const PAKET = /^[A-Za-z]\w*(\.[A-Za-z_]\w*)+$/;
 const $ = id => document.getElementById(id);
 let geriAlFn = null;
@@ -434,8 +533,8 @@ function el(etiket, sinif, metin) {
   if (metin !== undefined && metin !== null) d.textContent = metin;
   return d;
 }
-function sayi(x) { return String(x).replace(".", ","); }
-function harf(ad) { return (ad || "?").trim().charAt(0).toLocaleUpperCase("tr"); }
+function sayi(x) { return L(String(x).replace(".", ","), String(x)); }
+function harf(ad) { return (ad || "?").trim().charAt(0).toLocaleUpperCase(dil); }
 function ikonAdresi(k, boyut) {
   if (!k || typeof k.ikon !== "string") return null;
   try {
@@ -464,7 +563,7 @@ function gorsel(k, ad) {
 }
 function rozet(r) {
   const s = el("span", "rozet");
-  s.append(el("span", "", RENK[r][1]), el("span", "", RENK[r][0]));
+  s.append(el("span", "", RENK[r][1]), el("span", "", renkYazi(r)));
   return s;
 }
 function tuzaklar(k) {
@@ -493,7 +592,7 @@ function oyunKarti(k) {
     ana.addEventListener("error", () => { san.replaceChildren(el("span", "buyuk-harf", harf(k.ad))); });
     san.append(fon, ana);
   } else san.append(el("span", "buyuk-harf", harf(k.ad)));
-  const tip = el("div", "tip", `${RENK[k.renk][0]} KART${yukseltildi(k) ? " · MODEL YÜKSELTTİ" : ""}`);
+  const tip = el("div", "tip", `${renkYazi(k.renk)} ${L("KART", "CARD")}${yukseltildi(k) ? L(" · MODEL YÜKSELTTİ", " · RAISED BY MODEL") : ""}`);
   const kutu = el("div", "metin-kutu"), sat = el("div", "satirlar");
   const hepsi = tuzaklar(k), alan = sinirda(k) ? 2 : 3, goster = hepsi.length > alan ? alan - 1 : alan;
   hepsi.slice(0, goster).forEach(t => {
@@ -503,10 +602,10 @@ function oyunKarti(k) {
     sat.append(r);
   });
   const satir = (sinif, yazi) => { const r = el("div", sinif); r.append(el("span", "", yazi)); sat.append(r); };
-  if (hepsi.length > goster) satir("s soluk", `+${hepsi.length - goster} tuzak daha`);
-  if (!hepsi.length) satir("s soluk", "Belirgin tuzak bulunmadı.");
-  if (sinirda(k)) satir("s sinir", "↔ Renk sınırda");
-  const st = el("div", "stat"), p1 = el("span", "", "PUAN "), p2 = el("span", "", "TUZAK ");
+  if (hepsi.length > goster) satir("s soluk", L(`+${hepsi.length - goster} tuzak daha`, `+${hepsi.length - goster} more ${hepsi.length - goster === 1 ? "trap" : "traps"}`));
+  if (!hepsi.length) satir("s soluk", L("Belirgin tuzak bulunmadı.", "No clear traps found."));
+  if (sinirda(k)) satir("s sinir", L("↔ Renk sınırda", "↔ Borderline colour"));
+  const st = el("div", "stat"), p1 = el("span", "", L("PUAN ", "SCORE ")), p2 = el("span", "", L("TUZAK ", "TRAPS "));
   p1.append(el("b", "", `${k.puan}/${k.puan_en_fazla}`));
   p2.append(el("b", "", String(hepsi.length)));
   st.append(p1, p2);
@@ -519,19 +618,19 @@ function kucukKart(k) {
   a.dataset.renk = k.renk; a.dataset.id = k.oyun_id;
   if (vurgulanan === k.oyun_id) a.classList.add("vurgulu");
   const ac = el("button", "ac"); ac.type = "button";
-  ac.setAttribute("aria-label", `${k.ad}, ${RENK[k.renk][0]} kart, ${k.puan} puan, ayrıntıları aç`);
+  ac.setAttribute("aria-label", L(`${k.ad}, ${RENK[k.renk][0]} kart, ${k.puan} puan, ayrıntıları aç`, `${k.ad}, ${RENK_EN[k.renk]} card, score ${k.puan}, open details`));
   ac.addEventListener("click", () => paneliAc(k));
   const x = el("button", "kapat", "×"); x.type = "button";
-  x.setAttribute("aria-label", `${k.ad} kartını kapat`);
+  x.setAttribute("aria-label", L(`${k.ad} kartını kapat`, `Close the card of ${k.ad}`));
   x.addEventListener("click", () => kapat(k));
   a.append(oyunKarti(k), ac, x);
   const oneriler = k.renk === "kirmizi" ? (k.alternatifler || []) : [];
   if (oneriler.length) {
     const y = el("button", "yesil-dugme"); y.type = "button";
-    y.setAttribute("aria-label", `${k.ad} yerine ${oneriler.length} yeşil kartlı oyun önerisini gör`);
+    y.setAttribute("aria-label", L(`${k.ad} yerine ${oneriler.length} yeşil kartlı oyun önerisini gör`, `See ${oneriler.length} green-card suggestions instead of ${k.ad}`));
     const mini = el("span", "mini-ikonlar");
     oneriler.slice(0, 3).forEach(o => mini.append(gorsel(o.ikon ? o : null, o.ad)));
-    y.append(mini, el("span", "", `${oneriler.length} yeşil öneri`), el("span", "ok", "›"));
+    y.append(mini, el("span", "", L(`${oneriler.length} yeşil öneri`, `${oneriler.length} green ${oneriler.length === 1 ? "pick" : "picks"}`)), el("span", "ok", "›"));
     y.addEventListener("click", () => paneliAc(k, true));
     a.append(y);
   }
@@ -543,7 +642,7 @@ function ciz() {
     const s = el("article", "kutu arka"), c = el("div", "oyun-karti"), m = el("span", "marka");
     m.setAttribute("aria-hidden", "true");
     m.append(el("i"), el("i"), el("i"));
-    c.append(m, el("b", "", yukleniyor), el("small", "", "Yorumlar okunuyor…"));
+    c.append(m, el("b", "", yukleniyor), el("small", "", L("Yorumlar okunuyor…", "Reading reviews…")));
     s.append(c);
     g.append(s);
   }
@@ -555,20 +654,20 @@ function ciz() {
       const y = el("div", "yelpaze");
       y.setAttribute("aria-hidden", "true");
       ["yesil", "sari", "kirmizi"].forEach(r => { const i = el("i"); i.dataset.renk = r; y.append(i); });
-      b.append(y, el("p", "", "Henüz kart yok. Yukarıya bir oyun adı yaz ya da örneklerden birini seç."));
-    } else b.append(el("p", "", "Bu renkte açık kart yok."));
+      b.append(y, el("p", "", L("Henüz kart yok. Yukarıya bir oyun adı yaz ya da örneklerden birini seç.", "No cards yet. Type a game name above or pick one of the examples.")));
+    } else b.append(el("p", "", L("Bu renkte açık kart yok.", "No open cards with this colour.")));
     g.append(b);
   }
   const say = r => kartlar.filter(k => k.renk === r).length;
   const f = $("filtreler"); f.replaceChildren();
-  [["hepsi", "Tümü", kartlar.length], ["yesil", "Yeşil", say("yesil")], ["sari", "Sarı", say("sari")], ["kirmizi", "Kırmızı", say("kirmizi")]].forEach(([d, ad, n]) => {
+  [["hepsi", L("Tümü", "All"), kartlar.length], ["yesil", L("Yeşil", "Green"), say("yesil")], ["sari", L("Sarı", "Yellow"), say("sari")], ["kirmizi", L("Kırmızı", "Red"), say("kirmizi")]].forEach(([d, ad, n]) => {
     const b = el("button", "filtre", ad); b.type = "button";
     b.setAttribute("aria-pressed", String(filtre === d));
     b.append(el("b", "", String(n)));
     b.addEventListener("click", () => { filtre = d; ciz(); });
     f.append(b);
   });
-  $("sayac").textContent = `${kartlar.length} / ${SINIR} kart`;
+  $("sayac").textContent = `${kartlar.length} / ${SINIR} ${L("kart", "cards")}`;
   $("temizle").disabled = !kartlar.length;
   vurgulanan = null;
   profilCiz();
@@ -587,13 +686,13 @@ function toast(yazi, durumKopyasi, not) {
 function kapat(k) {
   const d = [...kartlar];
   kartlar = kartlar.filter(x => x.oyun_id !== k.oyun_id);
-  depoyaYaz(); ciz(); toast(`${k.ad} kapatıldı`, d);
+  depoyaYaz(); ciz(); toast(L(`${k.ad} kapatıldı`, `${k.ad} closed`), d);
 }
 function basaAl(id) {
   const k = kartlar.find(x => x.oyun_id === id);
   kartlar = [k, ...kartlar.filter(x => x.oyun_id !== id)];
   filtre = "hepsi"; vurgulanan = id;
-  depoyaYaz(); durum(`${k.ad} zaten açıktı; başa alındı.`); ciz();
+  depoyaYaz(); durum(L(`${k.ad} zaten açıktı; başa alındı.`, `${k.ad} was already open; moved to the front.`)); ciz();
   window.scrollTo({ top: $("izgara").getBoundingClientRect().top + scrollY - 70, behavior: "smooth" });
   $("izgara").scrollTo({ left: 0, behavior: "smooth" });
 }
@@ -605,9 +704,9 @@ function yerlestir(k) {
   filtre = "hepsi"; vurgulanan = k.oyun_id;
   if (profildeMi(k.oyun_id)) profileEkle(k, true);
   depoyaYaz();
-  const ek = k.not_ ? " " + k.not_ : "";
-  durum((vardi ? `${k.ad} güncellendi. ` : "") + `${k.yorum_sayisi} yorum okundu.` + ek);
-  if (dusen) toast(`Liste dolu: ${dusen.ad} kapatıldı`, d, `${k.ad} eklenmedi; önce kapatmak istediğin kartı seç.`);
+  const ek = k.not_ ? " " + sv(k.not_) : "";
+  durum((vardi ? L(`${k.ad} güncellendi. `, `${k.ad} updated. `) : "") + L(`${k.yorum_sayisi} yorum okundu.`, `${k.yorum_sayisi} reviews read.`) + ek);
+  if (dusen) toast(L(`Liste dolu: ${dusen.ad} kapatıldı`, `List full: ${dusen.ad} was closed`), d, L(`${k.ad} eklenmedi; önce kapatmak istediğin kartı seç.`, `${k.ad} was not added; first choose a card to close.`));
 }
 function paketBul(q) {
   let p = q;
@@ -621,10 +720,10 @@ async function uret(q, ad) {
   if (!q || yukleniyor) return;
   const paket = paketBul(q);
   if (paket && kartlar.some(x => x.oyun_id === paket)) { $("q").value = ""; basaAl(paket); return; }
-  yukleniyor = ad || (paket || q.includes("play.google.com") ? "Oyun hazırlanıyor" : q);
+  yukleniyor = ad || (paket || q.includes("play.google.com") ? L("Oyun hazırlanıyor", "Preparing the game") : q);
   if (yukleniyor.length > 40) yukleniyor = yukleniyor.slice(0, 39) + "…";
   $("btn").disabled = true; filtre = "hepsi";
-  durum("Yorumlar okunuyor… İlk sorgu yaklaşık 20 saniye sürebilir.");
+  durum(L("Yorumlar okunuyor… İlk sorgu yaklaşık 20 saniye sürebilir.", "Reading reviews… The first search can take about 20 seconds."));
   ciz();
   $("izgara").scrollTo({ left: 0 });
   const iptal = new AbortController(), sure = setTimeout(() => iptal.abort(), 120000);
@@ -633,16 +732,16 @@ async function uret(q, ad) {
     const r = await fetch("/api/kart?q=" + encodeURIComponent(q), { signal: iptal.signal });
     const j = await r.json();
     if (j.hata) hata = j.hata;
-    else if (!gecerli(j)) hata = "Sunucudan beklenmeyen bir yanıt geldi.";
+    else if (!gecerli(j)) hata = L("Sunucudan beklenmeyen bir yanıt geldi.", "The server sent an unexpected response.");
     else k = j;
   } catch (e) {
-    hata = e.name === "AbortError" ? "İstek çok uzun sürdü. Lütfen tekrar dene." : "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.";
+    hata = e.name === "AbortError" ? L("İstek çok uzun sürdü. Lütfen tekrar dene.", "The request took too long. Please try again.") : L("Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.", "Could not reach the server. Check your connection and try again.");
   } finally {
     clearTimeout(sure);
     yukleniyor = null; $("btn").disabled = false;
   }
   if (k) { $("q").value = ""; yerlestir(k); ciz(); }
-  else { durum(hata, true); ciz(); }
+  else { durum(sv(hata), true); ciz(); }
 }
 function bolum(baslik) {
   const s = el("section", "bolum");
@@ -654,10 +753,10 @@ function oneriListesi(liste) {
   liste.forEach(a => {
     const icerik = el("span", "m", a.ad), bilgi = [];
     if (a.puan) bilgi.push("★ " + sayi(a.puan));
-    if (a.yas_tr) bilgi.push(a.yas_tr);
-    if (a.ucretsiz === false) bilgi.push("ücretli");
+    if (a.yas_tr) bilgi.push(sv(a.yas_tr));
+    if (a.ucretsiz === false) bilgi.push(L("ücretli", "paid"));
     icerik.append(el("small", "", bilgi.join(" · ")));
-    if (a.genel !== undefined) icerik.append(el("span", "oneri-turu", a.genel ? "Genel öneri" : "Benzer oyun"));
+    if (a.genel !== undefined) icerik.append(el("span", "oneri-turu", a.genel ? L("Genel öneri", "General pick") : L("Benzer oyun", "Similar game")));
     const satir = /^[\w.]+$/.test(a.play_id || "") ? el("a") : el("div");
     if (satir.tagName === "A") {
       satir.href = "https://play.google.com/store/apps/details?id=" + a.play_id;
@@ -674,10 +773,10 @@ function paneliAc(k, oneriyeGit) {
   m.style.minWidth = "0";
   const h = el("h2", "", k.ad); h.id = "panelAd";
   m.append(h, rozet(k.renk));
-  const alt = [`${k.puan} / ${k.puan_en_fazla} puan`];
-  if (k.cocuk && k.cocuk.yas_tr) alt.push(k.cocuk.yas_tr);
+  const alt = [L(`${k.puan} / ${k.puan_en_fazla} puan`, `Score ${k.puan} / ${k.puan_en_fazla}`)];
+  if (k.cocuk && k.cocuk.yas_tr) alt.push(sv(k.cocuk.yas_tr));
   m.append(el("small", "", alt.join(" · ")));
-  const x = el("button", "kapat panel-kapat", "×"); x.type = "button"; x.setAttribute("aria-label", "Ayrıntıları kapat");
+  const x = el("button", "kapat panel-kapat", "×"); x.type = "button"; x.setAttribute("aria-label", L("Ayrıntıları kapat", "Close details"));
   x.addEventListener("click", () => p.close());
   b.append(gorsel(k), m);
   const g = el("div", "pg");
@@ -686,95 +785,98 @@ function paneliAc(k, oneriyeGit) {
   const pdYaz = () => {
     const var_ = profildeMi(k.oyun_id);
     pd.setAttribute("aria-pressed", String(var_));
-    pd.textContent = var_ ? "✓ Profilinde: oynadığın oyunlar arasında (çıkarmak için dokun)" : "＋ Bu oyunu oynuyorum: profilime ekle";
+    pd.textContent = var_ ? L("✓ Profilinde: oynadığın oyunlar arasında (çıkarmak için dokun)", "✓ In your profile: one of the games you play (tap to remove)") : L("＋ Bu oyunu oynuyorum: profilime ekle", "＋ I play this game: add to my profile");
   };
   pd.addEventListener("click", () => { profildeMi(k.oyun_id) ? profildenCikar(k.oyun_id) : profileEkle(k); pdYaz(); });
   pdYaz();
   g.append(pd);
-  const s1 = bolum("Neden bu renk?");
-  if (k.ikinci_gorus) s1.append(el("p", "not", k.ikinci_gorus));
-  if (k.renk_aciklama) s1.append(el("p", "", k.renk_aciklama));
+  const s1 = bolum(L("Neden bu renk?", "Why this colour?"));
+  if (k.ikinci_gorus) s1.append(el("p", "not", sv(k.ikinci_gorus)));
+  if (k.renk_aciklama) s1.append(el("p", "", sv(k.renk_aciklama)));
   if (sinirda(k)) {
-    const ad = RENK_AD[k.kararlilik.diger] || "başka bir renk";
-    s1.append(el("p", "not", `↔ Renk sınırda: yorumların farklı bir örneğiyle kart ${ad} çıkabilir (yorumlar yeniden örneklendiğinde aynı renk %${Math.round(100 * k.kararlilik.oran)}).`));
+    const ad = L(RENK_AD[k.kararlilik.diger] || "başka bir renk", (RENK_EN[k.kararlilik.diger] || "a different colour").toLowerCase()),
+      yuzde = Math.round(100 * k.kararlilik.oran);
+    s1.append(el("p", "not", L(`↔ Renk sınırda: yorumların farklı bir örneğiyle kart ${ad} çıkabilir (yorumlar yeniden örneklendiğinde aynı renk %${yuzde}).`,
+      `↔ Borderline colour: with a different sample of reviews the card could be ${ad} (same colour in ${yuzde}% of resamples).`)));
   }
-  if (k.not_) s1.append(el("p", "kucuk-not", k.not_));
+  if (k.not_) s1.append(el("p", "kucuk-not", sv(k.not_)));
   g.append(s1);
   const kirmiziOneri = k.renk === "kirmizi" && (k.alternatifler || []).length > 0;
   let oneriBolumu = null;
   if (kirmiziOneri) {
     oneriBolumu = el("section", "bolum yesil-bolum");
-    oneriBolumu.append(el("h3", "", "✓ Bunun yerine deneyebileceğin yeşil oyunlar"), oneriListesi(k.alternatifler));
+    oneriBolumu.append(el("h3", "", L("✓ Bunun yerine deneyebileceğin yeşil oyunlar", "✓ Green games you could try instead")), oneriListesi(k.alternatifler));
     const genelVar = k.alternatifler.some(a => a.genel);
-    oneriBolumu.append(el("p", "kucuk-not", (genelVar ? "Genel öneriler bu oyuna benzemeyebilir; yeşil kartlı, yaşa uygun ve puanı yüksek oyunlardır. " : "") +
-      "Yeşil: yorumlarda az tuzak bulundu demektir, tamamen tuzaksız demek değildir."));
+    oneriBolumu.append(el("p", "kucuk-not", (genelVar ? L("Genel öneriler bu oyuna benzemeyebilir; yeşil kartlı, yaşa uygun ve puanı yüksek oyunlardır. ", "General picks may not be similar to this game; they are green-card, age-appropriate, highly rated games. ") : "") +
+      L("Yeşil: yorumlarda az tuzak bulundu demektir, tamamen tuzaksız demek değildir.", "Green means few traps were found in the reviews; it does not mean trap-free.")));
     oneriBolumu.lastChild.style.margin = "8px 0 0";
     g.append(oneriBolumu);
   }
 
-  const liste = tuzaklar(k), s2 = bolum(liste.length ? `Tespit edilen tuzaklar (${liste.length})` : "Tespit edilen tuzaklar");
-  if (!liste.length) s2.append(el("p", "", "Yorumlarda belirgin bir tuzak kanıtı bulunmadı."));
+  const liste = tuzaklar(k), s2 = bolum(L("Tespit edilen tuzaklar", "Traps found") + (liste.length ? ` (${liste.length})` : ""));
+  if (!liste.length) s2.append(el("p", "", L("Yorumlarda belirgin bir tuzak kanıtı bulunmadı.", "No clear evidence of a trap was found in the reviews.")));
   liste.forEach((t, sira) => {
     const d = el("details", "tr"); if (sira === 0) d.open = true;
     const su = el("summary");
     const adlar = el("span", "tuzak-ad", trAd(t.ad));
-    if (TUZAK_TR[t.ad]) adlar.append(el("small", "", t.ad));
-    su.append(adlar, el("span", "ag", t.agirlik ? `+${t.agirlik} puan` : "puana etkisi yok"));
+    if (dil === "tr" && TUZAK_TR[t.ad]) adlar.append(el("small", "", t.ad));
+    su.append(adlar, el("span", "ag", t.agirlik ? L(`+${t.agirlik} puan`, `+${t.agirlik} ${t.agirlik === 1 ? "point" : "points"}`) : L("puana etkisi yok", "no effect on score")));
     const ic = el("div", "ic");
     if (t.tespit) {
       const v = t.tespit;
-      ic.append(el("div", "bilgi", `${v.kategori} · ${v.eslesen}/${v.toplam} yorum · tipik oyunun ${sayi(v.kat)} katı`));
+      ic.append(el("div", "bilgi", L(`${v.kategori} · ${v.eslesen}/${v.toplam} yorum · tipik oyunun ${sayi(v.kat)} katı`, `${sv(v.kategori)} · ${v.eslesen}/${v.toplam} reviews · ${v.kat}× a typical game`)));
       (v.alintilar || []).slice(0, 2).forEach(a => {
         const q = el("blockquote", "", `“${a.metin}”`);
         const y = Math.max(0, Math.min(5, Number(a.yildiz) || 0));
         const yz = el("span", "yildiz", "★".repeat(y) + "☆".repeat(5 - y));
-        yz.setAttribute("aria-label", `${y} yıldız`);
+        yz.setAttribute("aria-label", L(`${y} yıldız`, `${y} ${y === 1 ? "star" : "stars"}`));
         q.append(yz);
         ic.append(q);
       });
-      if (v.aciklamada) ic.append(el("p", "aciklama", `Oyun açıklamasında: “${v.aciklamada}”`));
+      if (v.aciklamada) ic.append(el("p", "aciklama", L(`Oyun açıklamasında: “${v.aciklamada}”`, `In the game’s description: “${v.aciklamada}”`)));
     }
-    if (t.uyari) { const q = el("p"); q.append(el("span", "tur", "Model"), document.createTextNode(t.uyari.dil)); ic.append(q); }
-    if (t.magaza) { const q = el("p"); q.append(el("span", "tur", "Mağaza"), document.createTextNode(t.magaza.kanit)); ic.append(q); }
+    if (t.uyari) { const q = el("p"); q.append(el("span", "tur", "Model"), document.createTextNode(sv(t.uyari.dil))); ic.append(q); }
+    if (t.magaza) { const q = el("p"); q.append(el("span", "tur", L("Mağaza", "Store")), document.createTextNode(sv(t.magaza.kanit))); ic.append(q); }
     d.append(su, ic); s2.append(d);
   });
-  if (k.reklamsiz) s2.append(el("p", "kucuk-not", "Google Play: “reklam içermiyor” (reklam tuzağı sayılmadı)."));
+  if (k.reklamsiz) s2.append(el("p", "kucuk-not", L("Google Play: “reklam içermiyor” (reklam tuzağı sayılmadı).", "Google Play says the game contains no ads (the ad trap was not counted).")));
   g.append(s2);
 
-  const s3 = bolum("Ekran süresi");
-  if (k.sure_aciklama) s3.append(el("p", "", k.sure_aciklama));
-  (k.ekran_suresi_uyarisi || []).forEach(n => s3.append(el("p", "not", trMetin(n).replace(/(\d)\.(\d)/g, "$1,$2"))));
+  const s3 = bolum(L("Ekran süresi", "Screen time"));
+  if (k.sure_aciklama) s3.append(el("p", "", sv(k.sure_aciklama)));
+  (k.ekran_suresi_uyarisi || []).forEach(n => s3.append(el("p", "not", L(trMetin(n).replace(/(\d)\.(\d)/g, "$1,$2"), trMetin(n)))));
   if (s3.childNodes.length > 1) g.append(s3);
 
   const c = k.cocuk || {}, ip = k.ipuclari || [], alts = k.alternatifler || [];
   if (c.yas || c.hedef || ip.length || alts.length) {
-    const s4 = bolum("Aileler için");
+    const s4 = bolum(L("Aileler için", "For families"));
     if (c.hedef) {
-      let y = `Çocuklara yönelik: mağaza açıklaması “…${c.alinti}…” diyor.`;
-      if (k.renk !== "yesil") y += " Çocukların bu tür tasarımlar karşısında kendini durdurması daha zordur; aşağıdaki önerilere özellikle dikkat edin.";
+      let y = L(`Çocuklara yönelik: mağaza açıklaması “…${c.alinti}…” diyor.`, `Aimed at children: the store description says “…${c.alinti}…”.`);
+      if (k.renk !== "yesil") y += L(" Çocukların bu tür tasarımlar karşısında kendini durdurması daha zordur; aşağıdaki önerilere özellikle dikkat edin.", " Children find it harder to stop when faced with such designs, so pay special attention to the tips below.");
       s4.append(el("p", "", y));
     } else if (c.yas) {
-      s4.append(el("p", "kucuk-not", `Google Play yaş derecesi: ${c.yas_tr}` + (c.her_yas ? " — çocuklar da indirebilir." : "")));
+      s4.append(el("p", "kucuk-not", L(`Google Play yaş derecesi: ${c.yas_tr}`, `Google Play age rating: ${sv(c.yas_tr)}`) + (c.her_yas ? L(" — çocuklar da indirebilir.", " — children can download it too.") : "")));
     }
     if (ip.length) {
       const u = el("ul", "ipucu");
-      ip.forEach(i => { const li = el("li"); li.append(el("b", "", trAd(i.tuzak) + ": "), document.createTextNode(i.ipucu)); u.append(li); });
+      ip.forEach(i => { const li = el("li"); li.append(el("b", "", trAd(i.tuzak) + ": "), document.createTextNode(ipucuYazi(i))); u.append(li); });
       s4.append(u);
     }
     if (alts.length && !kirmiziOneri) {
-      const b2 = el("p", "", "Benzer yeşil kartlı oyunlar");
+      const b2 = el("p", "", L("Benzer yeşil kartlı oyunlar", "Similar green-card games"));
       b2.style.cssText = "margin:10px 0 0;font-weight:600";
-      s4.append(b2, oneriListesi(alts), el("p", "kucuk-not", "Yeşil: yorumlarda az tuzak bulundu demektir, tamamen tuzaksız demek değildir."));
+      s4.append(b2, oneriListesi(alts), el("p", "kucuk-not", L("Yeşil: yorumlarda az tuzak bulundu demektir, tamamen tuzaksız demek değildir.", "Green means few traps were found in the reviews; it does not mean trap-free.")));
       s4.lastChild.style.marginTop = "8px";
     } else if (!alts.length && k.renk !== "yesil" && c.yas) {
-      s4.append(el("p", "kucuk-not", "Bu oyuna yeterince benzeyen yeşil kartlı bir oyun bulamadık."));
+      s4.append(el("p", "kucuk-not", L("Bu oyuna yeterince benzeyen yeşil kartlı bir oyun bulamadık.", "We could not find a green-card game that is similar enough to this one.")));
     }
     g.append(s4);
   }
 
   const s5 = el("section", "bolum"), nd = el("details", "nasil");
-  nd.append(el("summary", "", "Nasıl hesaplandı?"),
-    el("p", "", "Tespit edilen her tuzak ağırlığı kadar puan ekler: Değişken Ödüller 3; Reklamlar, Oynamak İçin Bekleme, Sürekli Kasma 2; diğerleri 1. 0–1 puan yeşil, 2–4 sarı, 5 ve üstü kırmızı. Puan sarıya düştüğü hâlde yorumların genel tonuna bakan model oyunu kırmızı görüyorsa kart kırmızı olur."));
+  nd.append(el("summary", "", L("Nasıl hesaplandı?", "How was it calculated?")),
+    el("p", "", L("Tespit edilen her tuzak ağırlığı kadar puan ekler: Değişken Ödüller 3; Reklamlar, Oynamak İçin Bekleme, Sürekli Kasma 2; diğerleri 1. 0–1 puan yeşil, 2–4 sarı, 5 ve üstü kırmızı. Puan sarıya düştüğü hâlde yorumların genel tonuna bakan model oyunu kırmızı görüyorsa kart kırmızı olur.",
+      "Each trap found adds its weight to the score: Variable Rewards 3; Advertisements, Wait To Play, Grinding 2; the others 1. A score of 0–1 is green, 2–4 yellow, 5 or more red. If the score is yellow but the model that looks at the overall tone of the reviews sees the game as red, the card becomes red.")));
   s5.append(nd); g.append(s5);
 
   const govde = el("div", "panel-govde"), sol = el("div", "panel-kart"), kk = el("div", "kutu");
@@ -809,7 +911,7 @@ $("geriAl").addEventListener("click", () => {
 });
 $("temizle").addEventListener("click", () => {
   const d = [...kartlar], n = d.length;
-  kartlar = []; filtre = "hepsi"; depoyaYaz(); durum(""); ciz(); toast(`${n} kart kapatıldı`, d);
+  kartlar = []; filtre = "hepsi"; depoyaYaz(); durum(""); ciz(); toast(L(`${n} kart kapatıldı`, `${n} ${n === 1 ? "card" : "cards"} closed`), d);
 });
 $("form").addEventListener("submit", e => { e.preventDefault(); uret($("q").value); });
 function temaYaz(t) {
@@ -829,7 +931,7 @@ temaYaz(kayitliTema === "dark" || kayitliTema === "light" ? kayitliTema : null);
 const TERCIH = "oyun-risk-tercih";
 const TURLER = [["macera", "Macera"], ["bulmaca", "Bulmaca"], ["strateji", "Strateji"], ["aksiyon", "Aksiyon"], ["simulasyon", "Simülasyon"],
   ["rol", "Rol yapma"], ["spor", "Spor ve yarış"], ["kutu", "Kutu ve kart"], ["muzik", "Müzik"], ["gundelik", "Gündelik ve eğitici"]];
-const YASLAR = [["cocuk", "10 yaş altı"], ["on", "10–12"], ["genc", "13–17"], ["yetiskin", "18 ve üstü"]];
+const YASLAR = [["cocuk", "10 yaş altı", "Under 10"], ["on", "10–12"], ["genc", "13–17"], ["yetiskin", "18 ve üstü", "18 and over"]];
 function tercihOku() {
   const bos = { yas: "cocuk", turler: [], ucretsiz: false, begen: [] };
   try {
@@ -872,15 +974,15 @@ function profilOzeti(k) {
 function profileEkle(k, sessiz) {
   const eski = profil.find(o => o.oyun_id === k.oyun_id), yeni = profilOzeti(k);
   if (eski) { yeni.seviyorum = eski.seviyorum; profil = profil.map(o => o.oyun_id === k.oyun_id ? yeni : o); }
-  else if (profil.length >= PROFIL_SINIR) { if (!sessiz) durum(`Profilinde en fazla ${PROFIL_SINIR} oyun olabilir. Önce birini çıkar.`, true); return; }
+  else if (profil.length >= PROFIL_SINIR) { if (!sessiz) durum(L(`Profilinde en fazla ${PROFIL_SINIR} oyun olabilir. Önce birini çıkar.`, `Your profile can hold up to ${PROFIL_SINIR} games. Remove one first.`), true); return; }
   else profil = [yeni, ...profil];
   profilYaz(); profilCiz();
-  if (!sessiz && !eski) toastFn(`${k.ad} profiline eklendi`, () => { profil = profil.filter(o => o.oyun_id !== k.oyun_id); profilYaz(); profilCiz(); });
+  if (!sessiz && !eski) toastFn(L(`${k.ad} profiline eklendi`, `${k.ad} added to your profile`), () => { profil = profil.filter(o => o.oyun_id !== k.oyun_id); profilYaz(); profilCiz(); });
 }
 function profildenCikar(id) {
   const d = [...profil], o = profil.find(x => x.oyun_id === id);
   profil = profil.filter(x => x.oyun_id !== id); profilYaz(); profilCiz();
-  if (o) toastFn(`${o.ad} profilinden çıkarıldı`, () => { profil = d; profilYaz(); profilCiz(); });
+  if (o) toastFn(L(`${o.ad} profilinden çıkarıldı`, `${o.ad} removed from your profile`), () => { profil = d; profilYaz(); profilCiz(); });
 }
 function toastFn(yazi, fn) { toast(yazi, null); geriAlFn = fn; }
 function profilKodu() {
@@ -900,48 +1002,48 @@ function profilKodunuCoz(kod) {
 function profilCiz() {
   const ic = $("profilIc");
   if (!ic) return;
-  $("profilBaslik").textContent = profil.length ? `Profilim (${profil.length} oyun)` : "Profilim";
+  $("profilBaslik").textContent = L("Profilim", "My profile") + (profil.length ? ` (${L(profil.length + " oyun", oyunSay(profil.length))})` : "");
   ic.replaceChildren();
-  ic.append(el("p", "bilgi-giris", "Oynadığın oyunları ekle; hangi tuzaklarla karşılaştığını görelim ve sana özel yeşil oyunlar önerelim."));
+  ic.append(el("p", "bilgi-giris", L("Oynadığın oyunları ekle; hangi tuzaklarla karşılaştığını görelim ve sana özel yeşil oyunlar önerelim.", "Add the games you play; see which traps you run into and get green games picked for you.")));
   const eklenebilir = kartlar.filter(k => !profildeMi(k.oyun_id));
   if (!profil.length) {
-    ic.append(el("p", "ipucu-yazi", "Henüz profilinde oyun yok. Bir oyunun kartını aç ve “Bu oyunu oynuyorum” düğmesine bas ya da aşağıdan seç."));
+    ic.append(el("p", "ipucu-yazi", L("Henüz profilinde oyun yok. Bir oyunun kartını aç ve “Bu oyunu oynuyorum” düğmesine bas ya da aşağıdan seç.", "There are no games in your profile yet. Open a game’s card and press “I play this game”, or choose one below.")));
   } else {
     const say = r => profil.filter(o => o.renk === r).length, n = profil.length;
-    ic.append(el("h4", "", "Tuzak profilim"));
+    ic.append(el("h4", "", L("Tuzak profilim", "My trap profile")));
     const cubuk = el("div", "profil-cubuk");
     cubuk.setAttribute("role", "img");
-    cubuk.setAttribute("aria-label", `${say("kirmizi")} kırmızı, ${say("sari")} sarı, ${say("yesil")} yeşil oyun`);
+    cubuk.setAttribute("aria-label", L(`${say("kirmizi")} kırmızı, ${say("sari")} sarı, ${say("yesil")} yeşil oyun`, `${say("kirmizi")} red, ${say("sari")} yellow and ${say("yesil")} green games`));
     [["kirmizi", "var(--kirmizi)"], ["sari", "var(--sari)"], ["yesil", "var(--yesil)"]].forEach(([r, c]) => {
       if (!say(r)) return;
       const p = el("span"); p.style.width = (100 * say(r) / n) + "%"; p.style.background = c; cubuk.append(p);
     });
-    ic.append(el("p", "profil-ozet", `Oynadığın ${n} oyunun ${say("kirmizi")} tanesi kırmızı, ${say("sari")} tanesi sarı, ${say("yesil")} tanesi yeşil.`), cubuk);
+    ic.append(el("p", "profil-ozet", L(`Oynadığın ${n} oyunun ${say("kirmizi")} tanesi kırmızı, ${say("sari")} tanesi sarı, ${say("yesil")} tanesi yeşil.`, `You play ${oyunSay(n)}: ${say("kirmizi")} red, ${say("sari")} yellow, ${say("yesil")} green.`)), cubuk);
     const sayac = new Map();
     profil.forEach(o => new Set(o.tuzaklar).forEach(t => sayac.set(t, (sayac.get(t) || 0) + 1)));
-    const enCok = [...sayac.entries()].sort((a, b) => b[1] - a[1] || trAd(a[0]).localeCompare(trAd(b[0]), "tr")).slice(0, 3);
+    const enCok = [...sayac.entries()].sort((a, b) => b[1] - a[1] || trAd(a[0]).localeCompare(trAd(b[0]), dil)).slice(0, 3);
     if (enCok.length) {
       const ul = el("ul", "tuzak-liste");
       enCok.forEach(([t, c]) => {
         const li = el("li");
-        li.append(el("b", "", `${trAd(t)}: ${c} oyununda`));
+        li.append(el("b", "", L(`${trAd(t)}: ${c} oyununda`, `${trAd(t)}: in ${oyunSay(c)}`)));
         const ip = profil.flatMap(o => o.ipuclari).find(i => i.tuzak === t);
-        if (ip) li.append(el("span", "", ip.ipucu));
+        if (ip) li.append(el("span", "", ipucuYazi(ip)));
         ul.append(li);
       });
-      ic.append(el("p", "", "En sık karşılaştığın tuzaklar:"), ul);
-    } else ic.append(el("p", "ipucu-yazi", "Oyunlarında belirgin bir tuzak bulunmadı."));
-    ic.append(el("h4", "", "Oynadığım oyunlar"));
+      ic.append(el("p", "", L("En sık karşılaştığın tuzaklar:", "The traps you run into most:")), ul);
+    } else ic.append(el("p", "ipucu-yazi", L("Oyunlarında belirgin bir tuzak bulunmadı.", "No clear traps were found in your games.")));
+    ic.append(el("h4", "", L("Oynadığım oyunlar", "Games I play")));
     const liste = el("div", "profil-liste");
     profil.forEach(o => {
       const r = el("div", "profil-oyun"); r.dataset.renk = o.renk;
       const m = el("span", "m");
-      m.append(el("b", "", o.ad), el("small", "", `${RENK[o.renk][1]} ${RENK[o.renk][0]} · ${o.puan} puan`));
+      m.append(el("b", "", o.ad), el("small", "", `${RENK[o.renk][1]} ${renkYazi(o.renk)} · ${L(o.puan + " puan", "score " + o.puan)}`));
       const kalp = el("button", "kucuk-dugme kalp", "♥"); kalp.type = "button";
-      kalp.setAttribute("aria-pressed", String(o.seviyorum)); kalp.setAttribute("aria-label", `${o.ad}: seviyorum`);
-      kalp.title = "Seviyorum: öneriler buna benzesin";
+      kalp.setAttribute("aria-pressed", String(o.seviyorum)); kalp.setAttribute("aria-label", L(`${o.ad}: seviyorum`, `${o.ad}: I love it`));
+      kalp.title = L("Seviyorum: öneriler buna benzesin", "I love it: suggest games like this");
       kalp.addEventListener("click", () => { o.seviyorum = !o.seviyorum; profilYaz(); profilCiz(); });
-      const x = el("button", "kucuk-dugme", "×"); x.type = "button"; x.setAttribute("aria-label", `${o.ad} oyununu profilden çıkar`);
+      const x = el("button", "kucuk-dugme", "×"); x.type = "button"; x.setAttribute("aria-label", L(`${o.ad} oyununu profilden çıkar`, `Remove ${o.ad} from the profile`));
       x.addEventListener("click", () => profildenCikar(o.oyun_id));
       r.append(gorsel(o.ikon ? o : null, o.ad), m, kalp, x);
       liste.append(r);
@@ -951,29 +1053,29 @@ function profilCiz() {
   if (eklenebilir.length) {
     const g = el("div", "secimler");
     eklenebilir.forEach(k => { const b = el("button", "secim", "＋ " + k.ad); b.type = "button"; b.addEventListener("click", () => profileEkle(k)); g.append(b); });
-    ic.append(el("h4", "", "Açık kartlarından ekle"), g);
+    ic.append(el("h4", "", L("Açık kartlarından ekle", "Add from your open cards")), g);
   }
   if (profil.length) {
-    ic.append(el("h4", "", "Profilime göre öneriler"));
-    const yg = el("div", "secimler"); yg.setAttribute("role", "group"); yg.setAttribute("aria-label", "Yaş grubu");
-    YASLAR.forEach(([d, ad]) => yg.append(secimDugmesi(ad, tercih.yas === d, () => { tercih.yas = d; tercihYaz(); profilCiz(); })));
+    ic.append(el("h4", "", L("Profilime göre öneriler", "Suggestions for my profile")));
+    const yg = el("div", "secimler"); yg.setAttribute("role", "group"); yg.setAttribute("aria-label", L("Yaş grubu", "Age group"));
+    YASLAR.forEach(([d, ad, en]) => yg.append(secimDugmesi(L(ad, en || ad), tercih.yas === d, () => { tercih.yas = d; tercihYaz(); profilCiz(); })));
     const onay = el("label", "onay"), kutu = el("input");
     kutu.type = "checkbox"; kutu.checked = tercih.ucretsiz;
     kutu.addEventListener("change", () => { tercih.ucretsiz = kutu.checked; tercihYaz(); });
-    onay.append(kutu, document.createTextNode("Yalnızca ücretsiz oyunlar"));
-    ic.append(el("p", "ipucu-yazi", "Kaç yaşındasın? Öneriler bu yaşa uygun yeşil oyunlardan seçilir; ♥ ile işaretlediğin oyunlara benzeyenler öne çıkar."), yg, onay);
+    onay.append(kutu, document.createTextNode(L("Yalnızca ücretsiz oyunlar", "Free games only")));
+    ic.append(el("p", "ipucu-yazi", L("Kaç yaşındasın? Öneriler bu yaşa uygun yeşil oyunlardan seçilir; ♥ ile işaretlediğin oyunlara benzeyenler öne çıkar.", "How old are you? Suggestions are green games suitable for this age; games similar to the ones you marked with ♥ come first.")), yg, onay);
     const b = el("button", "oner-btn"); b.type = "button"; b.id = "profilOnerBtn";
-    b.append(el("span", "", "PROFİLİME GÖRE ÖNER"));
+    b.append(el("span", "", L("PROFİLİME GÖRE ÖNER", "SUGGEST FOR MY PROFILE")));
     const d = el("p", "durum oner-durum"); d.setAttribute("role", "status");
     const sonuc = el("div", "oner-sonuclar");
     b.addEventListener("click", () => profilOner(b, d, sonuc));
     ic.append(b, d, sonuc);
   }
-  ic.append(el("h4", "", "Profilini taşı ya da sil"));
+  ic.append(el("h4", "", L("Profilini taşı ya da sil", "Move or delete your profile")));
   const satir = el("div", "dugme-satiri");
-  const kopya = el("button", "ikincil", "Profil kodunu göster"); kopya.type = "button";
-  const yukle = el("button", "ikincil", "Profil kodu yükle"); yukle.type = "button";
-  const sil = el("button", "ikincil tehlike", "Profilimi sil"); sil.type = "button";
+  const kopya = el("button", "ikincil", L("Profil kodunu göster", "Show profile code")); kopya.type = "button";
+  const yukle = el("button", "ikincil", L("Profil kodu yükle", "Load profile code")); yukle.type = "button";
+  const sil = el("button", "ikincil tehlike", L("Profilimi sil", "Delete my profile")); sil.type = "button";
   satir.append(kopya, yukle); if (profil.length) satir.append(sil);
   ic.append(satir);
   const kutu = el("div");
@@ -981,31 +1083,31 @@ function profilCiz() {
   kopya.disabled = !profil.length;
   kopya.addEventListener("click", () => {
     kutu.replaceChildren();
-    const t = el("textarea", "profil-kod"); t.readOnly = true; t.value = profilKodu(); t.setAttribute("aria-label", "Profil kodu");
-    const k2 = el("button", "ikincil", "Kopyala"); k2.type = "button";
-    k2.addEventListener("click", async () => { t.select(); try { await navigator.clipboard.writeText(t.value); k2.textContent = "Kopyalandı"; } catch (e) { k2.textContent = "Seçildi: Ctrl+C ile kopyala"; } });
+    const t = el("textarea", "profil-kod"); t.readOnly = true; t.value = profilKodu(); t.setAttribute("aria-label", L("Profil kodu", "Profile code"));
+    const k2 = el("button", "ikincil", L("Kopyala", "Copy")); k2.type = "button";
+    k2.addEventListener("click", async () => { t.select(); try { await navigator.clipboard.writeText(t.value); k2.textContent = L("Kopyalandı", "Copied"); } catch (e) { k2.textContent = L("Seçildi: Ctrl+C ile kopyala", "Selected: copy with Ctrl+C"); } });
     kutu.append(t, el("div", "dugme-satiri")); kutu.lastChild.append(k2);
   });
   yukle.addEventListener("click", () => {
     kutu.replaceChildren();
-    const t = el("textarea", "profil-kod"); t.placeholder = "ORK1: ile başlayan profil kodunu buraya yapıştır"; t.setAttribute("aria-label", "Yüklenecek profil kodu");
-    const k2 = el("button", "ikincil", "Yükle"), hata = el("p", "durum"); k2.type = "button";
+    const t = el("textarea", "profil-kod"); t.placeholder = L("ORK1: ile başlayan profil kodunu buraya yapıştır", "Paste the profile code that starts with ORK1: here"); t.setAttribute("aria-label", L("Yüklenecek profil kodu", "Profile code to load"));
+    const k2 = el("button", "ikincil", L("Yükle", "Load")), hata = el("p", "durum"); k2.type = "button";
     k2.addEventListener("click", () => {
       const yeni = profilKodunuCoz(t.value);
-      if (!yeni) { hata.textContent = "Bu profil kodu okunamadı."; hata.classList.add("hata"); return; }
+      if (!yeni) { hata.textContent = L("Bu profil kodu okunamadı.", "This profile code could not be read."); hata.classList.add("hata"); return; }
       const d0 = [...profil]; profil = yeni; profilYaz(); profilCiz();
-      toastFn(`Profil yüklendi (${yeni.length} oyun)`, () => { profil = d0; profilYaz(); profilCiz(); });
+      toastFn(L(`Profil yüklendi (${yeni.length} oyun)`, `Profile loaded (${oyunSay(yeni.length)})`), () => { profil = d0; profilYaz(); profilCiz(); });
     });
     kutu.append(t, el("div", "dugme-satiri"), hata); kutu.children[1].append(k2);
   });
   sil.addEventListener("click", () => {
     const d0 = [...profil]; profil = []; profilYaz(); profilCiz();
-    toastFn("Profilin silindi", () => { profil = d0; profilYaz(); profilCiz(); });
+    toastFn(L("Profilin silindi", "Your profile was deleted"), () => { profil = d0; profilYaz(); profilCiz(); });
   });
-  ic.append(el("p", "profil-not", "Profilin yalnızca bu tarayıcıda saklanır; hesap, e-posta ya da şifre gerekmez. Tarayıcı verilerini silersen profil de silinir. Başka bir cihaza taşımak için profil kodunu kullan."));
+  ic.append(el("p", "profil-not", L("Profilin yalnızca bu tarayıcıda saklanır; hesap, e-posta ya da şifre gerekmez. Tarayıcı verilerini silersen profil de silinir. Başka bir cihaza taşımak için profil kodunu kullan.", "Your profile is stored only in this browser; no account, e-mail or password is needed. If you clear your browser data, the profile is deleted too. Use the profile code to move it to another device.")));
 }
 async function profilOner(b, d, sonuc) {
-  b.disabled = true; d.classList.remove("hata"); d.textContent = "Öneriler hazırlanıyor…"; sonuc.replaceChildren();
+  b.disabled = true; d.classList.remove("hata"); d.textContent = L("Öneriler hazırlanıyor…", "Preparing suggestions…"); sonuc.replaceChildren();
   const sevilen = profil.filter(o => o.seviyorum), kaynak = (sevilen.length ? sevilen : profil).slice(0, 8);
   const p = new URLSearchParams({ yas: tercih.yas, tur: "", ucretsiz: tercih.ucretsiz ? "1" : "0",
                                   begen: kaynak.map(o => o.oyun_id).join(","),
@@ -1013,25 +1115,25 @@ async function profilOner(b, d, sonuc) {
   try {
     const r = await fetch("/api/oneri?" + p.toString());
     const j = await r.json();
-    if (j.hata || !Array.isArray(j.oneriler)) { d.textContent = j.hata || "Öneriler alınamadı."; d.classList.add("hata"); return; }
-    if (!j.oneriler.length) { d.textContent = "Bu profile uyan yeşil kartlı oyun bulamadık. Yaş grubunu ya da “yalnızca ücretsiz” seçimini değiştirmeyi dene."; return; }
+    if (j.hata || !Array.isArray(j.oneriler)) { d.textContent = sv(j.hata) || L("Öneriler alınamadı.", "Could not get suggestions."); d.classList.add("hata"); return; }
+    if (!j.oneriler.length) { d.textContent = L("Bu profile uyan yeşil kartlı oyun bulamadık. Yaş grubunu ya da “yalnızca ücretsiz” seçimini değiştirmeyi dene.", "We could not find a green-card game that fits this profile. Try changing the age group or the “free games only” option."); return; }
     const adlar = Object.fromEntries(profil.map(o => [o.oyun_id, o.ad]));
-    d.textContent = `Profiline göre ${j.oneriler.length} yeşil oyun:`;
+    d.textContent = L(`Profiline göre ${j.oneriler.length} yeşil oyun:`, `${j.oneriler.length} green ${j.oneriler.length === 1 ? "game" : "games"} for your profile:`);
     j.oneriler.forEach(o => {
       const a = /^[\w.]+$/.test(o.play_id || "") ? el("a", "oner-oge") : el("div", "oner-oge");
       if (a.tagName === "A") { a.href = "https://play.google.com/store/apps/details?id=" + o.play_id; a.target = "_blank"; a.rel = "noopener noreferrer"; }
       const m = el("span", "m");
-      m.append(el("b", "", o.ad), el("small", "", ["★ " + sayi(o.puan), o.yas_tr, o.ucretsiz ? "ücretsiz" : "ücretli", o.tur_ad].filter(Boolean).join(" · ")));
-      if (o.benzedigi && adlar[o.benzedigi]) m.append(el("span", "neden", "Benzer: " + adlar[o.benzedigi]));
-      if (o.tur_uyumu) m.append(el("span", "neden", "Sevdiğin tür: " + o.tur_ad));
-      if (!o.tur_uyumu && !o.benzedigi) m.append(el("span", "neden", "Yüksek puanlı yeşil oyun"));
+      m.append(el("b", "", o.ad), el("small", "", ["★ " + sayi(o.puan), sv(o.yas_tr), o.ucretsiz ? L("ücretsiz", "free") : L("ücretli", "paid"), sv(o.tur_ad)].filter(Boolean).join(" · ")));
+      if (o.benzedigi && adlar[o.benzedigi]) m.append(el("span", "neden", L("Benzer: ", "Similar to: ") + adlar[o.benzedigi]));
+      if (o.tur_uyumu) m.append(el("span", "neden", L("Sevdiğin tür: ", "A genre you like: ") + sv(o.tur_ad)));
+      if (!o.tur_uyumu && !o.benzedigi) m.append(el("span", "neden", L("Yüksek puanlı yeşil oyun", "Highly rated green game")));
       a.append(gorsel(o.ikon ? o : null, o.ad), m);
       sonuc.append(a);
     });
-    const not = el("p", "oner-not", "Önerilerin hepsi yeşil kartlı: yorumlarda az tuzak bulundu demektir, tamamen tuzaksız demek değildir.");
-    if (j.eksik && j.eksik.length) not.textContent += " " + j.eksik.map(x => adlar[x] || x).join(", ") + " için benzerlik hesaplanamadı.";
+    const not = el("p", "oner-not", L("Önerilerin hepsi yeşil kartlı: yorumlarda az tuzak bulundu demektir, tamamen tuzaksız demek değildir.", "All suggestions have a green card: few traps were found in the reviews, which does not mean trap-free."));
+    if (j.eksik && j.eksik.length) not.textContent += " " + j.eksik.map(x => adlar[x] || x).join(", ") + L(" için benzerlik hesaplanamadı.", ": similarity could not be calculated.");
     sonuc.append(not);
-  } catch (e) { d.textContent = "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene."; d.classList.add("hata"); }
+  } catch (e) { d.textContent = L("Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.", "Could not reach the server. Check your connection and try again."); d.classList.add("hata"); }
   finally { b.disabled = false; }
 }
 const BILGI = "oyun-risk-bilgi-kapali";
@@ -1040,13 +1142,32 @@ $("bilgi").addEventListener("toggle", () => {
   try { localStorage.setItem(BILGI, $("bilgi").open ? "0" : "1"); } catch (e) { /* tercih yalnızca bu oturumda kalır */ }
 });
 const on = $("oneri");
-on.append(el("span", "", "Örnek:"));
+const ornekYazi = el("span");
+on.append(ornekYazi);
 ORNEKLER.forEach(([ad, paket]) => {
   const b = el("button", "", ad); b.type = "button";
   b.addEventListener("click", () => uret(paket, ad));
   on.append(b);
 });
-ciz();
+function dilYaz(yeni) {
+  dil = yeni; document.documentElement.lang = dil;
+  document.title = L("Oyun Risk Kartı", "Game Risk Card");
+  const q = L("Oyun adı ya da Google Play bağlantısı", "Game name or Google Play link");
+  $("q").placeholder = q; $("q").setAttribute("aria-label", q);
+  $("btn").setAttribute("aria-label", L("Kartı üret", "Get the card"));
+  $("tema").setAttribute("aria-label", L("Açık ya da koyu temaya geç", "Switch between light and dark theme"));
+  $("izgara").setAttribute("aria-label", L("Açık oyun kartları", "Open game cards"));
+  ornekYazi.textContent = L("Örnek:", "Examples:");
+  document.querySelectorAll(".diller button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.sec === dil)));
+  durum(yukleniyor ? L("Yorumlar okunuyor… İlk sorgu yaklaşık 20 saniye sürebilir.", "Reading reviews… The first search can take about 20 seconds.") : "");
+  ciz();
+}
+document.querySelectorAll(".diller button").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.sec === dil) return;
+  dilYaz(b.dataset.sec);
+  try { localStorage.setItem(DIL, dil); } catch (e) { /* yalnızca bu oturumda kalır */ }
+}));
+dilYaz(dil);
 </script>
 </body>
 </html>

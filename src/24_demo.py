@@ -71,7 +71,7 @@ def kaydet(paket, sonuc, sure):
 
 # Arayüz ayrı dosyada: koleksiyon kartı görünümü, kapatma/geri alma, en çok 12 açık kart.
 SAYFA = Path(__file__).with_name("arayuz.html").read_text(encoding="utf-8")
-GORSELLER = {f"/{ad}": Path(__file__).with_name(ad).read_bytes() for ad in ("logo.webp", "meme.webp")}
+GORSELLER = {f"/{ad}": Path(__file__).with_name(ad).read_bytes() for ad in ("logo.webp", "meme.webp", "meme_en.webp")}
 IKON = re.compile(r"^https://play-lh\.googleusercontent\.com/[\w\-./=]+$")   # yalnızca Google Play görselleri
 
 

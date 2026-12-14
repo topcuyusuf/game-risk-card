@@ -88,6 +88,8 @@ Each card also has a "For families" box (`src/aile.py`); it never changes the co
   Teen, Play rating ≥ 4.0, no horror, same genre first); these may not resemble the original game. On the 233 red
   development cards, 362 of the 699 suggestions are general. The list of green games stays out of this repository
   because it is derived from the vote data, so without it the demo shows a letter instead of the game icon.
+- The live demo is in **Turkish and English** (TR | EN switch, or `?lang=en` / `?lang=tr` in the address). Only the
+  displayed text is translated; the rules, scores and colours are the same, and review quotes stay in English.
 - **My profile** (live demo, no account): games the visitor plays, a trap summary (colour shares, most common traps
   with family tips) and six green suggestions similar to liked games, filtered by age group and an optional free-only
   choice, each with its reason. Stored only in the browser; a profile code moves it to another device, and suggestion
@@ -107,7 +109,7 @@ Each card also has a "For families" box (`src/aile.py`); it never changes the co
 | Report figures | `20_rapor_grafikleri` (output in `cikti/grafikler/`) |
 | Store signals | `21_magaza_sinyalleri`, `22_sinyal_karsilastir` |
 | Independent test | `23_bagimsiz_test`, `25_ogrenilen_olasilik`, `26_lootbox_dogrulama`, `27_ios_ekleme_kontrolu` |
-| Live demo | `24_demo`, `arayuz.html` (collectible-style card interface) |
+| Live demo | `24_demo`, `arayuz.html` (collectible-style card interface, Turkish/English) |
 | Later checks | `28`–`32` (sentence pilot, Can't Pause rule, review count), `34`–`38` (Open Play: problem gaming, real playtime), `39`–`42` (Turkish reviews), `45`–`48` (colour stability, rule extension, ad-product fix, live input check) |
 | For families | `aile` (age rating, child note, parent tips, green alternatives) |
 
